@@ -469,6 +469,77 @@ carrocero.*
 
 *En la tapa ya no pone solo «L. y K.». Alguien ha dejado sitio para otra letra.*
 
+## Endgame: el equipo L., K. y tú
+
+La historia es cómo se salva el taller; el endgame, en qué se convierte. Lola canta las notas, Krüger pasa de rival a
+compañero gruñón y tú pilotas. El motor es **completar la colección de 77 coches**.
+
+> Todas las cifras son provisionales hasta probarlas en el juego.
+
+| Actividad | Papel |
+| --- | --- |
+| Contrarreloj por carretera y rally de tierra | Pruebas de la temporada |
+| Reparto, taxi y VIP | Ingreso constante y crecimiento del taller |
+| Exploración | Tramos y lugares nuevos |
+| Colección | La meta: conseguir todos los coches |
+
+### Coches trofeo
+
+Los siete coches de más de 600.000 € suman 39,9 de los 53,4 millones que vale el catálogo. Hay dos caminos, a elección
+del jugador:
+
+- **Ganando copas:** cada copa permite elegir uno de los siete y comprarlo al 10 % de su precio.
+- **Trabajando:** se compran a precio completo en cualquier momento.
+
+### Premios por nivel
+
+En la historia son el reparto de beneficios del taller. Usan la fórmula de niveles que ya existe.
+
+| Nivel | Experiencia total | Premio |
+| --- | --- | --- |
+| 5 | 1.600 | 5.000 € |
+| 10 | 8.100 | 20.000 € |
+| 15 | 19.600 | 50.000 € |
+| 20 | 36.100 | 100.000 € |
+| 30 | 84.100 | 250.000 € |
+| 40 | 152.100 | 500.000 € |
+| 50 | 240.100 | 1.000.000 € |
+| Cada 10 más | | 1.000.000 € |
+
+### Temporadas
+
+- Seis pruebas: tres contrarreloj, dos rallys y una final. Avanzan al disputarlas, no por fechas.
+- Puntos por puesto: 10, 8, 6, 5, 4 y 3. La final vale el doble.
+- Entre pruebas se puede hacer cualquier otra cosa.
+- Sin ganar la copa se cobra según el puesto, y la temporada se puede repetir.
+- Si los caminos de tierra no sirven en el juego real, todas las pruebas pueden ser por carretera.
+
+| Temporada | Rival principal | Quién es |
+| --- | --- | --- |
+| 1 | Weber | Reparte pan por la mañana y corre por la tarde. Tu espejo |
+| 2 | Fontana | Celebra las victorias antes de conseguirlas |
+| 3 | Okafor | Estudia tus tiempos y te felicita con datos |
+| 4 | Lindqvist | Nunca golpea el coche. Nunca |
+| 5 | Baptiste | Protesta todos los resultados, incluso los que gana |
+| 6 | Saarinen | Habla una vez por temporada |
+| 7 | Nyström | Leyenda retirada. Vuelve porque ha leído el cuaderno |
+
+Después llega la **Copa del Eifel**, contra todos y con el carnet Pro como requisito. A partir de ahí las temporadas
+siguen sin límite, con rivales al azar y más difíciles.
+
+### Otras metas
+
+- **Cuaderno completo:** una página por cada uno de los 27 tramos, con bronce, plata y oro. El oro es batir el mejor
+  tiempo de Lola y Krüger. Cada página completa desbloquea una anécdota.
+- **El taller crece:** tejado, segundo elevador, camión y equipo de rally. Cada mejora da una ventaja.
+- **Copas por tipo de coche:** clásicos, compactos, tracción trasera o una sola marca, para que cada compra sirva.
+
+### Ritmo de la historia
+
+- Algunos trabajos normales entre capítulos, antes del siguiente aviso de Lola.
+- Historias secundarias de Hilde, Falk, Matthias y Brandt, de dos o tres encargos cada una.
+- El cuaderno y las primeras mejoras del taller se abren en el capítulo 2.
+
 ## Qué falta por programar
 
 Ya existen los encargos, los carnets, el reconocimiento de tramos, los rallys y la grabación de tramos propios.
@@ -485,6 +556,15 @@ Ya existen los encargos, los carnets, el reconocimiento de tramos, los rallys y 
       existen en el texto.
 - [ ] Duelo contra un solo rival, con revancha.
 - [ ] Opcional: notas de Lola en el panel durante la carrera, calculadas con la forma del camino.
+
+Del endgame:
+
+- [ ] Premios por nivel, pagados una sola vez cada uno.
+- [ ] Progreso de la colección y compra de coches trofeo con copa.
+- [ ] Temporadas, clasificación y copas.
+- [ ] Mejoras del taller y medallas por tramo.
+- [ ] Diferencia en directo con el rival en el panel. No hay forma segura conocida de poner rivales de la IA en pista; si
+      aparece, sustituiría a estos tiempos.
 
 ### Riesgos
 
