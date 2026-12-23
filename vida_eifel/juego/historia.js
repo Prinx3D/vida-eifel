@@ -136,7 +136,7 @@
             const orden = l.filter(function (t) { return !t.cortado; }).sort(function (a, b) { return (lejos[a.id] || 1e9) - (lejos[b.id] || 1e9); });
             const libre = !A.enMarcha(S);
             return [nota("Las páginas de Lola y Krüger: " + oros + " de " + l.length + " con oro. El oro es el tiempo que hicieron ellos, y cada uno descubre lo que pasó allí.")]
-                .concat(paginar("cuaderno", orden, 5, function (t) {
+                .concat(paginar("cuaderno", orden, 4, function (t) {
                     return fila(t.nombre, [num(t.km) + " km" + (lejos[t.id] ? ", a " + dist(lejos[t.id]) : "") + (t.mejor ? ". Tu tiempo: " + num(t.mejor) + " s" : ""),
                         "Bronce " + num(t.tiempos[0]) + ", plata " + num(t.tiempos[1]) + ", oro " + num(t.tiempos[2]) + " s", t.anecdota],
                     [medalla(t.medalla), t.visto ? accion("Correr", "rally", { id: t.id }, { si: t.medalla < 3, no: !libre })
@@ -149,7 +149,12 @@
             return [nota("Si los llevas bien, te dan estrellas: cada una sube un 5 % lo que pagan.")].concat(h.clientes.map(function (c) {
                 return fila(c.nombre + ", " + c.papel, [c.texto, "Estrellas: " + c.estrellas + " de 5. Historias: " + c.hechas + " de " + c.historias],
                     [c.faltan ? nota("Haz antes " + (c.faltan === 1 ? "un encargo" : c.faltan + " encargos")) : accion("Aceptar", "cliente", { nombre: c.nombre }, { si: true, no: !libre })]);
-            })).concat(h.testigos.length ? [titulo("Lo que sabe cada uno")] : []).concat(paginar("testigos", h.testigos, 3, function (t) {
+            }));
+        };
+        const testigos = function (S) {
+            const h = S.historia, libre = !A.enMarcha(S);
+            if (!h.testigos.length) { return [nota("Aún no te han contado nada del accidente.")]; }
+            return [nota("Lo que sabe cada uno del accidente. Con más del 90 % de satisfacción lo cuentan todo.")].concat(paginar("testigos", h.testigos, 6, function (t) {
                 return fila(t.nombre + ": " + t.titulo, [t.estado === 2 ? "Te lo ha contado todo" : "Se ha callado algo. Repite el viaje y haz que vaya a gusto"],
                     [t.estado === 1 ? accion("Repetir viaje", "repetir_viaje", { paso: t.paso }, { no: !libre }) : null,
                         boton("Releer", function () { ui.releer = { n: "t" + t.paso, titulo: t.titulo, lineas: t.lineas }; A.cambiar(); })]);
@@ -168,8 +173,8 @@
         A.vistas.historia = function (S) {
             if (!S.historia.cap) { return [titulo("Historia"), nota("Empieza cuando termines las lecciones de Lola. Las tienes en Inicio.")]; }
             const modo = ui.sub.historia || "diario";
-            return [titulo("Historia"), elegir("historia", [["diario", "Diario"], ["cuaderno", "Cuaderno"], ["clientes", "Clientes"], ["taller", "Taller de Lola"]])]
-                .concat({ diario: diario, cuaderno: cuaderno, clientes: clientes, taller: taller }[modo](S));
+            return [titulo("Historia"), elegir("historia", [["diario", "Diario"], ["cuaderno", "Cuaderno"], ["clientes", "Clientes"], ["testigos", "Testigos"], ["taller", "Taller de Lola"]])]
+                .concat({ diario: diario, cuaderno: cuaderno, clientes: clientes, testigos: testigos, taller: taller }[modo](S));
         };
 
         // ------------------------------------------------------------ pestaña Temporada

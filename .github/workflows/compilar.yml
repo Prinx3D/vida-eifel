@@ -66,4 +66,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $v = "v" + (python -c "import vida_eifel; print(vida_eifel.__version__)")
-          gh release create $v dist/VidaEifel-Instalador.exe --target $env:GITHUB_SHA --title "Vida Eifel $v" --generate-notes
+          gh release create $v dist/VidaEifel-Instalador.exe --target $env:GITHUB_SHA --title "Vida Eifel $v" --notes-file CHANGELOG.md --prerelease

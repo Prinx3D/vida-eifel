@@ -31,13 +31,14 @@ Programado. Lo de la 0.4, **sin probar en el juego real**.
 - [x] 0.4: coches de ocasión que rotan cada semana, con kilómetros y taras.
 - [x] 0.4: coches abandonados en graneros, con pistas al explorar.
 - [x] 0.4: seguro del coche y garajes comprables.
-- [x] Historia: capítulos 1 a 5 y epílogo, con el guion de [HISTORIA.md](HISTORIA.md) (cuenta el final).
-- [x] Historia: clientes con nombre y reputación, cuaderno de tramos y mejoras del taller de Lola.
-- [x] Historia: rivales que recuerdan los resultados, temporadas, festival, colección y premios por nivel.
+- [x] 0.4: historia, capítulos 1 a 5 y epílogo, con el guion de [HISTORIA.md](HISTORIA.md) (cuenta el final).
+- [x] 0.4: historia, clientes con nombre y reputación, cuaderno de tramos y mejoras del taller de Lola.
+- [x] 0.4: historia, rivales que recuerdan los resultados, temporadas, festival, colección y premios por nivel.
 
 Hecho y comprobado, porque no depende del juego:
 
 - [x] ★ Publicar el proyecto. Darlo a conocer está en *Siguiente*.
+- [x] Versiones que se descargan sin cuenta de GitHub, en [Releases](https://github.com/Prinx3D/vida-eifel/releases).
 
 ## Por comprobar en el juego
 
@@ -68,7 +69,6 @@ Aquí es donde más ayuda hace falta. Si pruebas algo, funcione o no,
 
 Lo primero es arreglar lo que falle en el bloque anterior. Después, ideas que no dependen de controlar el juego:
 
-- [ ] Publicar una versión que se pueda descargar sin cuenta de GitHub.
 - [ ] ★ Dar a conocer el proyecto en la comunidad hispana.
 
 ## Más adelante

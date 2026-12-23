@@ -69,6 +69,8 @@ class Motor(Trafico, Calle, Taller, Mercado, Rally, Historia, Capitulos, Tempora
         self.cambios = 0
         self.al_diagnosticar = None     # lo pone el programa: graba telemetría cruda
         self._m_mapa = 0.0
+        # Las carreteras van en otro fichero: si se pierde, se caen sus retos, no la carrera.
+        self.e["radares"] = [r for r in self.e["radares"] if r["nudo"] < len(self.red.nudos)]
         self._iniciar_trafico()
         self._iniciar_calle()
         self._iniciar_mercado()

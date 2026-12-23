@@ -12,9 +12,8 @@ cuídalos, respeta los radares y corre rallys por los caminos del Eifel.
 ## Instalar
 
 1. Abre Assetto Corsa EVO al menos una vez y ciérralo.
-2. En [Actions](https://github.com/Prinx3D/vida-eifel/actions/workflows/compilar.yml) entra en la última ejecución en
-   verde y descarga **VidaEifel-Instalador** (abajo, en *Artifacts*). Descomprime el ZIP y abre el `.exe`. Windows
-   avisará de que no conoce al autor: **Más información → Ejecutar de todas formas**.
+2. Descarga **VidaEifel-Instalador.exe** de la [última versión](https://github.com/Prinx3D/vida-eifel/releases) y ábrelo.
+   Windows avisará de que no conoce al autor: **Más información → Ejecutar de todas formas**.
 3. Abre el juego como siempre.
 
 No hay que abrir nada más. El programa que lleva la carrera arranca oculto con Windows y espera a que abras el juego.
@@ -34,9 +33,13 @@ El panel se arrastra con el ratón. La tecla se cambia en *Carrera*.
 | | |
 | --- | --- |
 | ![Elección del primer coche](docs/img/coche.png) | ![Misión principal](docs/img/mision.png) |
+| ![Historia](docs/img/historia.png) | ![Temporada](docs/img/temporada.png) |
 
 - **Al empezar**, Lola te cuenta de qué va esto, eliges uno de cuatro coches modestos y te enseña el oficio en siete
   lecciones. Se pueden saltar, y todo está explicado también en *Ayuda*.
+- **La historia**: cinco capítulos y un epílogo sobre el taller de Lola y lo que pasó en un tramo hace quince años.
+  Avanza a tu ritmo entre trabajo y trabajo, y también se puede saltar.
+- **Temporadas**: al terminar la historia, ligas de seis pruebas y copas del festival contra siete rivales.
 - **El primer kilómetro** por carretera sirve para comprobar que el mapa del mod coincide con el del juego. Entonces se
   activa todo lo que depende del lugar.
 - **Encargos**: reparto, taxi, carga frágil, contrarreloj, chófer. Sin coche propio trabajas de alquiler y cobras el 60 %.

@@ -288,6 +288,10 @@ class TestCapitulos(unittest.TestCase):
             m.accion("cliente", {"nombre": "Hilde"})
         m.e["stats"]["encargos"] += R.CLIENTE_ESPERA
         m.e["historia"]["clientes"]["Hilde"].update(viajes=9)
+        m.e["puntos"].update(n=0, retirado=True)
+        with self.assertRaisesRegex(Aviso, "puntos"):
+            m.accion("cliente", {"nombre": "Hilde"})
+        m.e["puntos"].update(n=12, retirado=False)
         m.accion("cliente", {"nombre": "Hilde"})
         viajar(self, m, s)
 
