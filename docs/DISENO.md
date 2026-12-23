@@ -13,7 +13,7 @@
 ## Módulos
 
 `estructuras` (memoria compartida) → `telemetria` (normaliza a `Muestra`) → `motor` (estado, encargos y carnets), con
-`taller` (garaje, ruedas, averías), `trafico` (límites, radares, policía), `rally` e `historia` (la misión de presentación). `mundo` es el mapa de serie y
+`taller` (garaje, ruedas, averías), `trafico` (límites, radares, policía), `rally`, `historia` (la presentación), `capitulos` y `temporadas`. `mundo` es el mapa de serie y
 `carreteras` el grafo aprendido y las rutas. `reglas` contiene todos los números. `puente` habla con el juego,
 `instalador` lo coloca todo y `servidor` da la vista previa. La app del juego está en `vida_eifel/juego/`.
 

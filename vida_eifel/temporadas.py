@@ -131,7 +131,9 @@ class Temporadas:
         c = self.e["temporada"].get(r["modo"] or "")
         if c:
             return [(round(base * azar.uniform(*f), 1), n) for n, f in c["rivales"].items()]
-        nombres = azar.sample([n for n in R.RIVALES if n != G.K or not self._pasado("5.4")], 5)
+        # Krüger no corre hasta que la historia lo presenta, y al final se queda en tu equipo.
+        con_kruger = self._pasado("3.2") and not self._pasado("5.4")
+        nombres = azar.sample([n for n in R.RIVALES if n != G.K or con_kruger], 5)
         tiempos = [round(base * azar.uniform(0.93, 1.18), 1) for _ in nombres]
         if self._kruger_corre():
             if G.K in nombres:
@@ -148,7 +150,7 @@ class Temporadas:
         principal = c["principal"] if c else G.K
         t, n = next((x for x in r["rivales"] if x[1] == principal), min(r["rivales"]))
         d = r["t"] + r["pena"] - t * r["i"] / (len(r["puntos"]) - 1)
-        return f"{n} {'+' if d >= 0 else '-'}{abs(d):.1f} s"
+        return f"{n} {'+' if d >= 0 else '-'}{abs(d):.1f} s".replace(".", ",")
 
     def _tras_rally(self, r, tabla, puesto):
         """Lo que recuerdan los rivales y lo que cuenta la carrera para la historia o la competición."""

@@ -117,3 +117,12 @@
 .ve-dialogo { position: absolute; left: 50%; bottom: 4rem; width: 60rem; margin-left: -30rem; display: flex; flex-direction: column; z-index: 1500; pointer-events: none; font-family: rajdhani, sans-serif; font-weight: 500; color: #ffffff; }
 .ve-dialogo .ve-habla { margin-bottom: 0; background-color: rgba(21, 23, 23, 0.92); }
 .ve-dialogo-o { font-size: 1.2rem; font-weight: 600; color: #ffdb4a; }
+
+/* Historia: narración y un color por personaje */
+.ve-narra { font-size: 1.3rem; line-height: 1.8rem; padding: 1.2rem 1.6rem; margin-bottom: 1rem; color: #d5dcdc; background-color: rgba(14, 16, 16, 0.86); border-left: 0.3rem solid #adb8b8; }
+.ve-centro .ve-narra { font-size: 1.5rem; line-height: 2.1rem; }
+.ve-r-k { background-color: #5c6466; } .ve-r-h { background-color: #3f7d4e; } .ve-r-f { background-color: #8a6a1f; }
+.ve-r-m { background-color: #2f6690; } .ve-r-b { background-color: #6a4a86; } .ve-r-w, .ve-r-o, .ve-r-s, .ve-r-n { background-color: #7a4a2f; }
+.ve-ancha .ve-habla { padding: 1rem 1.4rem; }
+.ve-ancha .ve-retrato { width: 4rem; height: 4rem; font-size: 2.4rem; }
+.ve-fila-dcha .ve-nota { margin-bottom: 0; }

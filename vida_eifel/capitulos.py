@@ -87,7 +87,7 @@ class Capitulos:
             return
         h = self.e["historia"]
         h["n_escena"] += 1
-        h["escenas"] = (h["escenas"] + [{"n": h["n_escena"], "titulo": titulo, "lineas": lineas}])[-4:]
+        h["escenas"] = (h["escenas"] + [{"n": h["n_escena"], "titulo": titulo, "lineas": lineas}])[-6:]
 
     def _vistos(self) -> int:
         return sum(bool(f.get("visto")) for f in self.e["rally"].values())
@@ -432,7 +432,8 @@ class Capitulos:
         n = ORDEN.index(h["cap"])
         capitulos = []
         for i, c in enumerate(G.CAPITULOS):
-            pasos = [{"id": q["id"], "titulo": q["titulo"], "objetivo": q["objetivo"], "hecho": ORDEN.index(q["id"]) < n}
+            pasos = [{"id": q["id"], "titulo": q["titulo"], "objetivo": q["objetivo"], "hecho": ORDEN.index(q["id"]) < n,
+                      "lineas": q.get("inicio", []) + (q.get("fin", []) if ORDEN.index(q["id"]) < n else [])}
                      for q in c["pasos"] if ORDEN.index(q["id"]) <= n]
             if pasos:
                 capitulos.append({"titulo": c["titulo"], "epilogo": bool(c.get("epilogo")), "pasos": pasos,
@@ -444,7 +445,7 @@ class Capitulos:
                           falta=max(0, self._deuda(p) - h["aportado"]) if p["tipo"] == "aportar" else None,
                           lugares=f"De {self._nombre_lugar(p['de'])} a {self._nombre_lugar(p['a'])}"
                           if p["tipo"] == "viaje" and self.e["mapa"]["ok"] else None)
-        return {"cap": h["cap"], "actual": actual, "capitulos": capitulos, "zona": self._zona(), "escenas": h["escenas"],
+        return {"cap": h["cap"], "actual": actual, "capitulos": capitulos, "zona": self._zona(),
                 "aportado": h["aportado"], "deuda": sum(R.DEUDA), "aportes": R.APORTES, "cuaderno": self._vista_cuaderno(),
                 "testigos": [{"paso": q["id"], "nombre": q["cliente"], "titulo": q["titulo"],
                               "estado": h["testimonios"].get(q["id"], 0),

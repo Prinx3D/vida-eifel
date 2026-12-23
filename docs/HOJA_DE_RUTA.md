@@ -31,6 +31,9 @@ Programado. Lo de la 0.4, **sin probar en el juego real**.
 - [x] 0.4: coches de ocasión que rotan cada semana, con kilómetros y taras.
 - [x] 0.4: coches abandonados en graneros, con pistas al explorar.
 - [x] 0.4: seguro del coche y garajes comprables.
+- [x] Historia: capítulos 1 a 5 y epílogo, con el guion de [HISTORIA.md](HISTORIA.md) (cuenta el final).
+- [x] Historia: clientes con nombre y reputación, cuaderno de tramos y mejoras del taller de Lola.
+- [x] Historia: rivales que recuerdan los resultados, temporadas, festival, colección y premios por nivel.
 
 Hecho y comprobado, porque no depende del juego:
 
@@ -56,6 +59,9 @@ Aquí es donde más ayuda hace falta. Si pruebas algo, funcione o no,
 - [ ] Una persecución se puede ganar, pero cuesta.
 - [ ] Las zonas de velocidad media empiezan y acaban donde dice el mapa, y sus medallas son alcanzables.
 - [ ] Se puede llegar a los seis coches abandonados.
+- [ ] La historia se puede completar, y el tramo del accidente y sus caminos se pueden recorrer.
+- [ ] Los tiempos de Krüger y de los rivales, y las medallas del cuaderno, son difíciles pero alcanzables.
+- [ ] Las conversaciones se leen bien y no tapan la carretera.
 - [ ] ★ La interfaz se parece a la del juego. Hay que compararla con capturas de sus menús y afinarla.
 
 ## Siguiente
@@ -70,14 +76,6 @@ Lo primero es arreglar lo que falle en el bloque anterior. Después, ideas que n
 Ideas grandes, o que necesitan que lo anterior esté asentado:
 
 - [ ] ★ Traducir a otros idiomas cuando el modo esté pulido en español.
-- [ ] Historia completa, con el guion ya escrito en [HISTORIA.md](HISTORIA.md) (cuenta el final):
-  - [ ] Capítulo 1: Quince años de facturas. Va primero, tras corregir lo que falle de la 0.3.
-  - [ ] Capítulos 2 a 5 y epílogo. Esperan a confirmar el mapa y los caminos de tierra.
-  - [ ] Clientes con nombre y reputación. Un solo sistema, que se estrena en el capítulo 2.
-  - [ ] Pilotos rivales que recuerdan los resultados. El mismo sistema sirve para Krüger y para las temporadas.
-  - [ ] Mejoras del taller de Lola.
-  - [ ] Endgame: colección de coches, premios por nivel, temporadas y copas.
-  - [ ] Festival: calendario de eventos por estaciones, con copas de rally y asfalto. Se apoya en las temporadas.
 - [ ] Retratos y voz para los personajes.
 - [ ] Taller propio. Se decide con las mejoras del de Lola.
 

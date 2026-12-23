@@ -57,7 +57,7 @@ ORDEN = [INICIO] + [p["id"] for p in PASOS] + [FIN]
 DESPEDIDA = ("Ya sabes todo lo que te puedo enseñar. Con lo último que te he pagado tienes para unas ruedas mixtas y tu "
              "primer rally. A partir de aquí, el Eifel es tuyo: ahorra, sácate los carnets y cámbiame ese trasto por algo serio. "
              "Espera, que llaman a la puerta.")
-CONSEJOS = {"encargos", "retos", "rally", "garaje", "tienda", "lugares", "carnets", "mapa", "carrera"}
+CONSEJOS = {"historia", "temporada", "encargos", "retos", "rally", "garaje", "tienda", "lugares", "carnets", "mapa", "carrera"}
 
 
 def historia_nueva() -> dict:

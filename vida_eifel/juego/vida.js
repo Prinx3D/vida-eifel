@@ -221,6 +221,7 @@
     const vistas = {
         inicio: function (S) {
             const h = S.historia, fin = h.paso === "fin";
+            if (h.cap) { return vistas.capitulo(S); }
             const hechos = h.pasos.filter(function (p) { return p.hecho; }).length;
             const actual = h.pasos.filter(function (p) { return p.id === h.paso; })[0];
             const b = h.boton;
@@ -425,6 +426,8 @@
     const extra = { el: el, eur: eur, num: num, dist: dist, miles: miles, minutos: minutos, boton: boton, accion: accion, fila: fila,
         nota: nota, titulo: titulo, barra: barra, paginar: paginar, elegir: elegir, enMarcha: enMarcha, metrosA: metrosA, sitio: sitio,
         habla: habla, pulsable: pulsable, ui: ui, vistas: vistas, textos: T, marcas: [], firma: [],
+        me: me, EN_HUD: EN_HUD, hud: function () { return hud; }, dibujos: [],     // dibujos: se llaman en cada lectura
+        tapa: function () { return null; },                                         // lo que ocupa la pantalla entera
         cambiar: function () { alCambiar(true); },
         pestana: function (id, nombre, tras) {
             let i = 0;
@@ -531,15 +534,16 @@
             }
             const nuevo = Boolean(vista) && S.historia.paso === "bienvenida";
             cabecera.appendChild(boton(nuevo ? "Ahora no" : "Cerrar", function () { abrir(false); }));
-            ver(pestanas, !nuevo);
-            cuerpo.className = "ve-cuerpo" + (nuevo ? " ve-centro" : "");
+            const tapa = vista && !nuevo ? extra.tapa(S) : null;
+            ver(pestanas, !nuevo && !tapa);
+            cuerpo.className = "ve-cuerpo" + (nuevo || tapa ? " ve-centro" : "");
             if (!nuevo && ui.hoja) { ui.hoja = 0; ui.inicial = null; ui.tab = "inicio"; }
             (nuevo ? [] : PESTANAS).forEach(function (p) {
                 const b = boton(p[1], function () { ui.tab = p[0]; pintar(); });
                 b.className = "ve-pestana focusable" + (ui.tab === p[0] ? " ve-activo" : "");
                 pestanas.appendChild(b);
             });
-            const nodos = nuevo ? bienvenida(S) : vista ? consejo(S).concat(vistas[ui.tab](S)) : [titulo("Esperando a Vida Eifel"),
+            const nodos = nuevo ? bienvenida(S) : tapa ? tapa : vista ? consejo(S).concat(vistas[ui.tab](S)) : [titulo("Esperando a Vida Eifel"),
                 nota("El programa que lleva la carrera no está en marcha. Arranca solo con Windows: si lo has cerrado, ábrelo otra vez y espera unos segundos.")];
             nodos.forEach(function (n) { if (n) { cuerpo.appendChild(n); } });
             if (nav && nav.refresh) { nav.refresh(); }
@@ -581,7 +585,7 @@
         const hablar = function () {
             const M = enLinea() && hud.vivo && !hud.online ? hud.mision : null;
             if (abierta) { callar(); }
-            if (!M || abierta || me.recall("dialogo", "") === M.id) { return; }
+            if (!M || !M.texto || abierta || me.recall("dialogo", "") === M.id) { return; }
             me.remember("dialogo", M.id);
             callar();
             const n = el("ve-dialogo", null, [habla([M.texto], M.objetivo ? [el("ve-dialogo-o", "Objetivo: " + M.objetivo)] : [])]);
@@ -634,6 +638,7 @@
                 if (!st.vivo) { return; }
                 if (d && d.t) { hud = d; respuestas(); eventos(); }
                 if (EN_HUD) { pintarHud(); if (hud) { hablar(); } }
+                if (hud) { extra.dibujos.forEach(function (f) { f(hud, abierta, enLinea()); }); }
                 presentar();
                 const viejo = Date.now() - tEstado > 3000;
                 if (abierta && hud && (viejo || hud.v !== vEstado)) {

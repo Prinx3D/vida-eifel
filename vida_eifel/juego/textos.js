@@ -71,6 +71,12 @@
                 ["Velocidad punta", "Aparecen al descubrir carreteras: pasa por el punto lo más rápido que puedas."],
                 ["Coches abandonados", "Al explorar te llegan pistas de seis coches. Encuéntralos y decide si los restauras o los vendes como están."],
                 ["Coches de ocasión", "Cuestan menos, pero pueden tener averías ocultas. La revisión te dice la verdad antes de comprar."]]],
+            ["historia", "Historia", [
+                ["Capítulos", "Empiezan al terminar las lecciones. El paso actual está en Inicio, y en Historia puedes releer lo que ya ha pasado."],
+                ["Conversaciones", "Al conducir, los personajes hablan cuando paras. Si abres la carrera, las lees a tu ritmo."],
+                ["Pasajeros", "Con más del 90 % de satisfacción cuentan algo más. Si se callan, puedes repetir el viaje."],
+                ["Cuaderno", "Cada tramo tiene el tiempo de Lola y Krüger. En las carreras, el panel te canta la siguiente curva."],
+                ["Temporadas", "Se abren al terminar la historia. Quien gana una elige un coche trofeo por el 10 % de su precio."]]],
             ["problemas", "Si algo falla", [
                 ["La flecha señala al revés", "Pulsa Voltear mapa y flecha en Carrera."],
                 ["El taller no me reconoce", "Para del todo dentro del recinto. Si sigue igual, en Carrera puedes usar los servicios en cualquier sitio."],
@@ -78,6 +84,8 @@
                 ["No responde", "El programa que lleva la carrera arranca con Windows. Si lo has cerrado, reinicia el ordenador o vuelve a instalarlo."]]]
         ],
         consejos: {
+            historia: "El diario, el cuaderno de tramos, tus clientes fijos y el taller de Lola. Nada caduca: ve a tu ritmo.",
+            temporada: "Aquí se compite cuando acaba la historia. Mientras, puedes ver a tus rivales y los coches que te faltan.",
             encargos: "Aquí tienes los trabajos cercanos. Mira a qué distancia está la recogida antes de aceptar: el tiempo no corre hasta que recoges.",
             rally: "Los tramos salen ordenados por cercanía. Primero se reconocen y después se corren.",
             retos: "Velocidad media, velocidad punta y coches abandonados. Todo opcional y a tu ritmo.",

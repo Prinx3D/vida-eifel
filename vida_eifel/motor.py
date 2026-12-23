@@ -837,7 +837,7 @@ class Motor(Trafico, Calle, Taller, Mercado, Rally, Historia, Capitulos, Tempora
             if r["fuera"] > 1:
                 return t(r["nombre"], "Vuelve al tramo", mal=True)
             nota, dif = self._nota_rally(r), self._diferencia(r)
-            return t(r["nombre"], "Reconocimiento" if r["reconocer"] else f"{r['t'] + r['pena']:.1f} s" + (f" · {dif}" if dif else ""),
+            return t(r["nombre"], "Reconocimiento" if r["reconocer"] else f"{r['t'] + r['pena']:.1f} s".replace(".", ",") + (f" · {dif}" if dif else ""),
                      nota, f"+{r['pena']} s por golpes" if r["pena"] else None, barra=100 * r["i"] / (len(r["puntos"]) - 1))
         if self.activo:
             a = self.activo

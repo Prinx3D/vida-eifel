@@ -1,1 +1,1 @@
-{ "version": "0.4.0", "title": "Vida Eifel", "pages": ["hud.html", "ingame.html", "menu.html"], "styles": ["vida.css"], "scripts": ["textos.js", "calle.js", "vida.js"], "files": ["mapa.json"], "show": "on" }
+{ "version": "0.4.0", "title": "Vida Eifel", "pages": ["hud.html", "ingame.html", "menu.html"], "styles": ["vida.css"], "scripts": ["textos.js", "calle.js", "historia.js", "vida.js"], "files": ["mapa.json"], "show": "on" }

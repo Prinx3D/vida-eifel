@@ -31,7 +31,9 @@ python -m unittest discover -s tests
 | Quiero cambiar… | Fichero |
 | --- | --- |
 | Precios, premios, multas, desgaste, coches iniciales | `vida_eifel/reglas.py` |
-| La misión principal y lo que dice Lola | `vida_eifel/historia.py` |
+| Las lecciones del principio | `vida_eifel/historia.py` |
+| Los textos de la historia, los clientes y los rivales | `vida_eifel/guion.py` |
+| Capítulos, cuaderno y taller de Lola; temporadas y copas | `vida_eifel/capitulos.py`, `vida_eifel/temporadas.py` |
 | Bienvenida, ayuda y consejos | `vida_eifel/juego/textos.js` |
 | La interfaz | `vida_eifel/juego/vida.js` y `vida.css` |
 | El catálogo de coches | `vida_eifel/data/coches.json` |
