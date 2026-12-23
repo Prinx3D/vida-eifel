@@ -9,8 +9,9 @@ cuídalos, respeta los radares y corre rallys por los caminos del Eifel.
 ## Instalar
 
 1. Abre Assetto Corsa EVO al menos una vez y ciérralo.
-2. Descarga `VidaEifel-Instalador.exe` de la última *release* y ábrelo. Windows avisará de que no conoce al autor:
-   **Más información → Ejecutar de todas formas**.
+2. En [Actions](https://github.com/Prinx3D/vida-eifel/actions/workflows/compilar.yml) entra en la última ejecución en
+   verde y descarga **VidaEifel-Instalador** (abajo, en *Artifacts*). Descomprime el ZIP y abre el `.exe`. Windows
+   avisará de que no conoce al autor: **Más información → Ejecutar de todas formas**.
 3. Abre el juego como siempre.
 
 No hay que abrir nada más. El programa que lleva la carrera arranca oculto con Windows y espera a que abras el juego.
