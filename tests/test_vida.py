@@ -465,7 +465,9 @@ class TestTrafico(unittest.TestCase):
         self.assertTrue(any("en regla" in e["texto"] for e in m.eventos), m.eventos)
 
     def test_control_saltado(self):
-        self.assertEqual(self.patrulla(False).e["multas"][0]["eur"], R.MULTA_CONTROL)
+        m = self.patrulla(False)
+        self.assertTrue(m.busca or any("despistado" in e["texto"] for e in m.eventos) or m.e["multas"], m.eventos)
+        self.assertTrue(any("persiguen" in e["texto"] for e in m.eventos), m.eventos)
 
     def test_patrullas_cambian_de_sitio(self):
         m, s = situado()
@@ -688,7 +690,7 @@ class TestInstalador(unittest.TestCase):
 
     def test_css_y_js_sin_lo_que_gameface_no_admite(self):
         css, js = ((servidor.JUEGO / f).read_text("utf-8") for f in ("vida.css", "vida.js"))
-        js += (servidor.JUEGO / "textos.js").read_text("utf-8")
+        js += "".join(f.read_text("utf-8") for f in servidor.JUEGO.glob("*.js") if f.name != "vida.js")
         css = css.split("*/", 1)[1]
         for malo in ("inline-block", "inline-flex", "grid", "gap:", "text-transform", ":not(", ":empty", "overflow"):
             self.assertNotIn(malo, css)

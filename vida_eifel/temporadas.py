@@ -13,6 +13,7 @@ from . import reglas as R
 from .aviso import Aviso
 from .coches import CATALOGO, POR_NOMBRE
 from .mundo import TIERRA
+from .taller import ruedas_nuevas
 
 RUTAS = (("g_tf_garage", "g_teststrecke_garage"), ("z_mp_welcherath", "g_tf_garage"), ("z_mp_drees", "z_mp_welcherath"),
          ("z_mp_mullenbach", "g_tf_garage"), ("z_mp_drees", "z_mp_mullenbach"), ("z_gas_barweiler_ost", "z_mp_wirft"),
@@ -282,7 +283,7 @@ class Temporadas:
         c = self.e["temporada"][cual]
         ultima = c["i"] == len(c["pruebas"]) - 1
         for i, (_, n) in enumerate(tabla):
-            c["puntos"][n] += R.PUNTOS[i] * (2 if ultima and cual == "liga" else 1)
+            c["puntos"][n] += R.PUNTOS_LIGA[i] * (2 if ultima and cual == "liga" else 1)
         c["pruebas"][c["i"]]["puesto"] = 1 + next(i for i, x in enumerate(tabla) if x[1] == "Tú")
         c["i"] += 1
         if ultima:
@@ -321,18 +322,18 @@ class Temporadas:
     def hacer_trofeo(self, coche):
         """Coche trofeo a precio especial, gastando el derecho que da una copa."""
         e = self.e["temporada"]
-        if coche not in TROFEOS or coche in self.e["garaje"]:
+        if coche not in TROFEOS:
             raise Aviso("Ese coche no se puede conseguir así")
         if not e["cupones"]:
             raise Aviso("Gana antes una temporada")
-        if self.e["multas"]:
-            raise Aviso("Paga antes tus multas pendientes")
         precio, tienda = self.precio_trofeo(coche), self.mundo.vende(coche)
         if not self.en_cualquier_sitio and (self.sitio("compra") or {}).get("id") != tienda["id"]:
             raise Aviso(f"Te lo entregan en {tienda['nombre']} ({tienda['pueblo']}): ve allí y para el coche")
-        self._pagar(precio, f"Coche trofeo: {coche}")
+        self._puede_comprar(coche, precio)
+        self.cobrar(-precio, f"Coche trofeo: {coche}")
         e["cupones"] -= 1
-        self.e["garaje"][coche] = {"km": 0.0, "dano": 0.0, "pagado": precio, "ruedas": {"tipo": "deportivo", "uso": 0.0}}
+        self.e["garaje"][coche] = {"km": 0.0, "dano": 0.0, "pagado": precio, "deposito": float(R.DEPOSITO),
+                                   "ruedas": ruedas_nuevas("deportivo")}
         self.avisar(f"¡{coche} es tuyo! Elígelo en el juego para conducirlo", "bien")
 
     def _coleccion(self) -> int:

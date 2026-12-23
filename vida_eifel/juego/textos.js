@@ -43,14 +43,18 @@
             ["coche", "Coche y taller", [
                 ["Ruedas", "Se gastan con los kilómetros, las curvas fuertes y la tierra. Al 80 % la policía multa y al 100 % nadie te contrata."],
                 ["Daños", "Se acumulan hasta que los reparas en un taller. Arreglar el coche en el juego no borra los de la carrera."],
+                ["Gasolina", "Tu coche gasta depósito al conducir. Llénalo parado en una gasolinera: vacío, no hay trabajo."],
+                ["Seguro", "Se contrata en Garaje para 100 km. El básico paga la grúa y el de todo riesgo, además, el 80 % del taller."],
                 ["Grúa", "Si no puedes llegar al taller, llámala desde Garaje. Es más cara, pero va a cualquier sitio."],
                 ["Qué no cambia", "El tipo de rueda y su desgaste afectan a la carrera, no al agarre del coche en el juego."]]],
             ["policia", "Radares y policía", [
                 ["Radares fijos", "El panel avisa antes de llegar. Hay un margen de 6 km/h."],
                 ["Patrullas", "Son seis y cambian de sitio cada diez minutos más o menos. Unas miden la velocidad sin avisar y otras montan controles."],
-                ["Controles", "Para junto a la patrulla unos segundos. Saltárselo cuesta 450 €."],
+                ["Controles", "Para junto a la patrulla unos segundos. Si te lo saltas, empieza la persecución."],
+                ["Persecución", "Aléjate 1,5 km del último punto donde te vieron y aguanta unos segundos, lejos de radares y patrullas. Si te paran o tardas 4 minutos: 850 € y 6 puntos."],
+                ["Puntos", "Tienes 12. Se pierden con excesos de más de 20 km/h. Sin puntos no llevas pasajeros ni compras coches; se recuperan conduciendo bien o con el curso de Carnets."],
                 ["Multas", "Se pagan en Carrera. Si las dejas, a los 40 km te las cobran con un 50 % de recargo."],
-                ["No las verás", "Las patrullas son puntos del mapa que anuncia el panel: no hay coches de policía en la carretera."]]],
+                ["No las verás", "Las patrullas son puntos del mapa: no hay coches de policía en la carretera."]]],
             ["rally", "Rally", [
                 ["Reconocer", "Recorre el tramo una vez sin prisa para aprenderlo. Si el camino no existe en el juego, pulsa Está cortado."],
                 ["Correr", "Necesitas un coche tuyo con neumáticos mixtos. Compites contra los tiempos de cinco rivales que se adaptan a tu ritmo."],
@@ -60,7 +64,13 @@
                 ["Carnets", "Cada uno tiene tres pruebas. Con un bronce en las tres lo consigues; la plata y el oro dan más dinero."],
                 ["Nivel", "Sube con la experiencia. Cada nivel mejora un 2 % lo que cobras por los encargos."],
                 ["Explorar", "Cada kilómetro de carretera nueva da dinero, y de vez en cuando aparece un reto de velocidad."],
+                ["Garajes", "Lola te presta tres plazas. Para tener más coches, compra garajes en los pueblos."],
                 ["Vender", "Los coches pierden valor con los kilómetros y los daños."]]],
+            ["retos", "Retos y ocasión", [
+                ["Velocidad media", "Cruza la zona entera a la mayor media posible. Vale en los dos sentidos."],
+                ["Velocidad punta", "Aparecen al descubrir carreteras: pasa por el punto lo más rápido que puedas."],
+                ["Coches abandonados", "Al explorar te llegan pistas de seis coches. Encuéntralos y decide si los restauras o los vendes como están."],
+                ["Coches de ocasión", "Cuestan menos, pero pueden tener averías ocultas. La revisión te dice la verdad antes de comprar."]]],
             ["problemas", "Si algo falla", [
                 ["La flecha señala al revés", "Pulsa Voltear mapa y flecha en Carrera."],
                 ["El taller no me reconoce", "Para del todo dentro del recinto. Si sigue igual, en Carrera puedes usar los servicios en cualquier sitio."],
@@ -70,6 +80,7 @@
         consejos: {
             encargos: "Aquí tienes los trabajos cercanos. Mira a qué distancia está la recogida antes de aceptar: el tiempo no corre hasta que recoges.",
             rally: "Los tramos salen ordenados por cercanía. Primero se reconocen y después se corren.",
+            retos: "Velocidad media, velocidad punta y coches abandonados. Todo opcional y a tu ritmo.",
             garaje: "Tus coches, su desgaste y sus daños. Las reparaciones y las ruedas se hacen parado en un taller.",
             tienda: "Mira precios desde cualquier sitio, pero para comprar tienes que ir al concesionario de la marca.",
             lugares: "Todos los sitios del mapa, del más cercano al más lejano. Pulsa Ir y sigue la flecha.",

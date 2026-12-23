@@ -5,8 +5,8 @@ cuídalos, respeta los radares y corre rallys por los caminos del Eifel.
 
 ![Bienvenida de Lola](docs/img/bienvenida.png)
 
-> **Estado: 0.3, sin probar todavía dentro del juego real.** Está probado con un simulador y con el código del cargador
-> de apps. Las capturas son de la vista previa. Lo que falta por confirmar está en [docs/DISENO.md](docs/DISENO.md) y
+> **Estado: 0.4.** La 0.3 ya funciona dentro del juego; lo nuevo de la 0.4 solo está probado con un simulador y con el
+> código del cargador de apps. Las capturas son de la vista previa. Lo que falta por confirmar está en [docs/DISENO.md](docs/DISENO.md) y
 > **buscamos gente que lo pruebe**: [cómo colaborar](CONTRIBUTING.md).
 
 ## Instalar
@@ -48,9 +48,15 @@ El panel se arrastra con el ratón. La tecla se cambia en *Carrera*.
   impiden comprar coches y a los 40 km se embargan con recargo.
 - **Controles de policía**: cuando el panel lo pida, para junto a la patrulla. Miran ruedas, daños y multas. Las seis
   patrullas cambian de sitio cada 10 minutos de conducción, más o menos.
+- **Persecución**: si te saltas un control, aléjate y evita que te vuelvan a ver, o te costará 850 € y seis puntos.
+- **Puntos**: doce en el carnet. Sin ellos no llevas pasajeros ni compras coches; se recuperan conduciendo bien o con un
+  curso.
+- **Gasolina y seguro**: el depósito se llena parado en una gasolinera. El seguro abarata la grúa y las reparaciones.
 - **Rally**: 27 tramos de tierra. Primero se reconocen, después se corren contra cinco rivales por tiempo, con coche
   propio y neumáticos mixtos. También puedes grabar tus propios tramos.
 - **Carnets**: doce pruebas que abren coches más caros.
+- **Retos**: zonas de velocidad media, retos de velocidad punta y coches abandonados que se encuentran explorando.
+- **Ocasión y garajes**: coches usados con averías ocultas, y garajes en los pueblos para que te quepan más.
 
 Todo se pausa en las sesiones online.
 

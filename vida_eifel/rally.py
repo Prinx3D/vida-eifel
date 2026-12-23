@@ -36,6 +36,8 @@ class Rally:
         f = self._ficha(id)
         if self.activo or self.prueba or self.rally or self.grabando:
             raise Aviso("Termina antes lo que tienes en marcha")
+        if self.busca:
+            raise Aviso("Antes tendrás que despistar a la policía")
         if self.u is None or self.m.online:
             raise Aviso("Entra en el free roam de un jugador")
         if not reconocer:

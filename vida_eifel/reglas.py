@@ -136,7 +136,48 @@ RALLY_RECONOCER_KM = 70
 RALLY_GOLPE_S = 5
 RIVALES = ("Krüger", "Nyström", "Baptiste", "Fontana", "Okafor", "Lindqvist", "Saarinen", "Weber")
 
-# ---- Historia y temporadas (ver guion.py, capitulos.py y temporadas.py)
+# ==== Calle: gasolina, puntos, persecuciones y zonas de velocidad media (calle.py)
+DEPOSITO = 45               # litros de la carrera, no del juego
+CONSUMO = 4                 # cuánto multiplica el gasto real: una sesión corta también pide repostar
+RESERVA = 8
+GRUA_LITROS = 10
+PUNTOS = 12
+PUNTOS_VUELTA = 4           # con estos vuelven los pasajeros después de perderlos todos
+PUNTOS_KM = 30              # km sin infracciones para recuperar uno
+PUNTOS_EXCESO = ((20, 0), (30, 2), (40, 3), (60, 4), (1000, 6))
+PUNTOS_CONTROL, PUNTOS_HUIDA = 4, 6
+CURSO_EUR, CURSO_M, CURSO_PUNTOS = 600, 5000, 6
+CON_PASAJEROS = ("taxi", "prisa", "vip", "adrenalina")
+HUIDA_M, HUIDA_LIBRE_S, HUIDA_S = 1500, 20, 240     # a qué distancia, cuánto tiempo y con qué límite se les despista
+HUIDA_MULTA, HUIDA_XP = 400, 60
+PREMIO_ZONA = (400, 800, 1600)
+
+# ==== Mercado: ocasión, seguros, garajes y graneros (mercado.py)
+OCASION_COCHES, OCASION_KM = 4, 100     # la lista cambia cada semana o cada tantos km, lo que llegue antes
+OCASION_REVISAR = 90
+OCASION_ITV = 250
+SED = 1.5                   # consumo de un motor cascado
+SEGURO_KM = 100
+SEGUROS = {
+    "basico": {"nombre": "Básico", "prima": 0.003, "minimo": 40, "grua": 0.0, "taller": 1.0,
+               "texto": "La salida de la grúa es gratis. Las reparaciones las pagas tú."},
+    "total": {"nombre": "Todo riesgo", "prima": 0.012, "minimo": 120, "grua": 0.0, "taller": 0.2,
+              "texto": "Grúa gratis y solo pagas el 20 % de cada reparación."},
+}
+PLAZAS = 3                  # las que presta Lola en el patio
+GARAJES = [
+    {"id": "z_mp_herschbroich", "nombre": "Cobertizo de Herschbroich", "plazas": 2, "precio": 15_000},
+    {"id": "z_mp_kottenborn", "nombre": "Nave de Kottenborn", "plazas": 4, "precio": 45_000},
+    {"id": "z_mp_wimbach", "nombre": "Granja de Wimbach", "plazas": 8, "precio": 120_000},
+    {"id": "z_mp_honerath", "nombre": "Cochera de Honerath", "plazas": 15, "precio": 300_000},
+    {"id": "z_mp_adenau", "nombre": "Almacén de Adenau", "plazas": 50, "precio": 900_000},
+]
+GRANERO_KM = (3, 10, 20, 35, 50, 70)    # km de carretera descubiertos que dan cada pista
+GRANERO_COCHES = ("Toyota AE86 Sprinter Trueno", "Alfa Romeo 75 Turbo Evoluzione", "Datsun 240Z",
+                  "Ford Escort RS Cosworth", "Lancia Delta HF Integrale Evo II", "Alfa Romeo Giulia Sprint GTA")
+RESTAURAR, CHATARRA = 0.3, 0.1          # partes del precio de catálogo
+
+# ==== Historia y temporadas (ver guion.py, capitulos.py y temporadas.py)
 DEUDA = (2_000, 12_000, 30_000)     # euros de cada aportación al taller de Lola
 APORTES = (500, 2_000, 10_000)      # botones para aportar
 PASO_XP = 60
@@ -165,7 +206,7 @@ CUADERNO_KMH = (45, 55, 64)
 PREMIOS_NIVEL = {5: 5_000, 10: 20_000, 15: 50_000, 20: 100_000, 30: 250_000, 40: 500_000, 50: 1_000_000}
 TROFEO_DESDE, TROFEO_PRECIO = 600_000, 0.1
 CRONO_KMH = 80                      # ritmo de referencia en las contrarreloj por carretera
-PUNTOS = (10, 8, 6, 5, 4, 3, 2, 1)
+PUNTOS_LIGA = (10, 8, 6, 5, 4, 3, 2, 1)
 TEMPORADA_PREMIO, TEMPORADA_TOPE = 12_000, 120_000      # por número de temporada, hasta el tope
 COPA_PREMIO, COPA_EIFEL_PREMIO = 15_000, 250_000
 REPARTO_PREMIO = (1.0, 0.5, 0.3, 0.2, 0.1, 0.1, 0.1, 0.1)
