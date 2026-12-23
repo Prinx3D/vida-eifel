@@ -1,15 +1,14 @@
 # Historia
 
-Guion de la historia de Vida Eifel. Es un **borrador completo sin programar**: hoy el modo solo incluye el prólogo, que
-son las siete lecciones de `vida_eifel/historia.py`.
+Guion de la historia de Vida Eifel, incluida desde la 0.4. Los textos definitivos están en `vida_eifel/guion.py`.
 
 > Contiene el final. Si prefieres descubrirlo jugando, no sigas.
 
 ## La idea
 
-Lola llegó de Cádiz para un fin de semana de tandas y lleva quince años en el Eifel. Fue copiloto de rally: Krüger
-conducía y ella cantaba las notas. Con lo que ganaron compraron el taller a medias. Tras un accidente dejaron de
-hablarse, pero nunca repartieron el negocio.
+Lola llegó de Cádiz para un fin de semana de tandas y ya no se fue. Durante seis años fue copiloto de rally: Krüger
+conducía y ella cantaba las notas. Con lo que ganaron compraron el taller a medias. Hace quince años, tras un accidente,
+dejaron de hablarse, pero nunca repartieron el negocio.
 
 Ahora Krüger vende su mitad. O Lola la iguala o pierde el taller. Se juega sus últimos ahorros contigo.
 
