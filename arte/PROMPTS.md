@@ -3,9 +3,11 @@
 Los originales se guardan aquí; las versiones recortadas para el juego, en `vida_eifel/juego/img/`. Para mantener el
 estilo, los demás retratos repiten los párrafos *Composition*, *Style*, *Lighting* y *Background*.
 
-## Lola
+Todos los retratos usan el mismo recorte: cuadrado de 720 px desde (160, 45), reducido a 256 px. Los capítulos, 1280 × 720.
 
-Recorte: cuadrado de 720 px desde (160, 45), reducido a 256 px.
+Pendientes de repetir, sin versión para el juego: `weber`, `cap2` y `cap3`.
+
+## Lola
 
 ```text
 Create a square 1:1 digital illustration: a head-and-shoulders portrait of Lola, a fictional car mechanic and former rally co-driver from Cádiz, in southern Spain.

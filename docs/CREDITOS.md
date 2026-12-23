@@ -31,5 +31,5 @@
 - **Mapa** (`vida_eifel/data/eifel/`): datos de Evo-RP, licencia **GPL-3.0**, con geometría de
   [OpenStreetMap](https://www.openstreetmap.org/copyright), © colaboradores de OpenStreetMap, licencia **ODbL**.
   Detalles en `LICENCIA.md` de esa carpeta. Por estos datos, todo el proyecto se distribuye bajo GPL-3.0.
-- **Retratos** (`vida_eifel/juego/img/` y `arte/`): generados con inteligencia artificial, con Gemini de Google, a partir
-  de descripciones propias. Los personajes son ficticios.
+- **Retratos e ilustraciones** (`vida_eifel/juego/img/` y `arte/`): generados con inteligencia artificial, con Gemini de
+  Google, a partir de descripciones propias. Los personajes son ficticios.
