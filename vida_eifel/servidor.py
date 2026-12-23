@@ -14,8 +14,10 @@ from .mundo import ARCHIVO
 from .puente import ejecutar
 
 JUEGO = Path(__file__).parent / "juego"
-TIPOS = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json"}
+TIPOS = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
+         ".png": "image/png", ".jpg": "image/jpeg"}
 ESTATICOS = {"/" + f.name: f for f in JUEGO.iterdir() if f.suffix in TIPOS}
+ESTATICOS.update({"/img/" + f.name: f for f in (JUEGO / "img").iterdir() if f.suffix in TIPOS})
 ESTATICOS.update({"/": JUEGO / "previa.html", "/mapa.json": ARCHIVO})
 
 

@@ -126,3 +126,4 @@
 .ve-ancha .ve-habla { padding: 1rem 1.4rem; }
 .ve-ancha .ve-retrato { width: 4rem; height: 4rem; font-size: 2.4rem; }
 .ve-fila-dcha .ve-nota { margin-bottom: 0; }
+.ve-prueba-fondo { background-image: url("img/lola.png"); }

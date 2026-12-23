@@ -32,7 +32,7 @@ CARGADOR_URL = f"https://github.com/{REPO}/releases/download/v0.29.1/ACEUIAppLoa
 CARGADOR_SHA = "5466904541727dc58ac9654eb13e76839df41cd8987194055acb58d18bec1f58"
 ARRANQUE = r"Software\Microsoft\Windows\CurrentVersion\Run"
 DESINSTALAR = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\VidaEifel"
-FICHEROS = ("app.json", "textos.js", "calle.js", "historia.js", "vida.js", "vida.css")
+FICHEROS = ("app.json", "textos.js", "calle.js", "historia.js", "prueba.js", "vida.js", "vida.css")
 
 
 class Fallo(Exception):
@@ -66,6 +66,8 @@ def poner_app(ace: Path):
     destino.mkdir(parents=True, exist_ok=True)
     for f in FICHEROS:
         shutil.copyfile(JUEGO / f, destino / f)
+    shutil.rmtree(destino / "img", ignore_errors=True)
+    shutil.copytree(JUEGO / "img", destino / "img")
     shutil.copyfile(ARCHIVO, destino / "mapa.json")
     shutil.copyfile(ARCHIVO.with_name("LICENCIA.md"), destino / "LICENCIA-MAPA.md")
     marcador(ace).parent.mkdir(parents=True, exist_ok=True)

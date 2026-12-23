@@ -43,6 +43,7 @@ jobs:
           Comprobar ($p.ExitCode -eq 0) "instala"
           Comprobar ((Get-Item "$env:VIDA_EIFEL_ACE\mods\ACEUIAppLoader.kspkg").Length -gt 1MB) "descarga el cargador"
           Comprobar (Test-Path "$app\vida.js") "copia la app"
+          Comprobar (Test-Path "$app\img\lola.png") "copia las imágenes"
           Comprobar ((Get-Item "$env:VIDA_EIFEL_ACE\Video\ACEUIAppLoader-vidaeifel.settingspreset").Length -eq 0) "marcador vacío"
           $run = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run").VidaEifel
           Comprobar ($run -like "*--segundo-plano") "arranca con Windows"
