@@ -32,7 +32,7 @@ CARGADOR_URL = f"https://github.com/{REPO}/releases/download/v0.29.1/ACEUIAppLoa
 CARGADOR_SHA = "5466904541727dc58ac9654eb13e76839df41cd8987194055acb58d18bec1f58"
 ARRANQUE = r"Software\Microsoft\Windows\CurrentVersion\Run"
 DESINSTALAR = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\VidaEifel"
-FICHEROS = ("app.json", "textos.js", "vida.js", "vida.css")
+FICHEROS = ("app.json", "textos.js", "calle.js", "vida.js", "vida.css")
 
 
 class Fallo(Exception):

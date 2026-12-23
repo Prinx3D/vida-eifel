@@ -47,7 +47,7 @@ class Trafico:
                     p["hecho"] = True
                     if not self._medir(m.kmh, p["limite"], "Radar móvil de la policía"):
                         self.avisar("Había una patrulla con radar, y ibas bien", "bien")
-            elif not self.prueba and self._misma_carretera(m, p["nudo"]):
+            elif not self.prueba and not self.busca and self._misma_carretera(m, p["nudo"]):
                 self.control = {"p": p, "t": 0.0, "min": d, "dist": round(d)}
                 self.avisar("Control de policía: para junto a la patrulla", "mal")
                 return
@@ -91,7 +91,7 @@ class Trafico:
                 self._inspeccion()
         elif c["min"] < 45 and d > 110:
             p["hecho"], self.control = True, None
-            self.multar(R.MULTA_CONTROL, "Saltarse un control de policía")
+            self._huir(p["x"], p["z"])
         elif d > CONTROL_AVISO * 1.7:   # se ha desviado antes de llegar
             p["hecho"], self.control = True, None
 
@@ -117,13 +117,15 @@ class Trafico:
         if not limite or exceso <= R.MARGEN_RADAR:
             return False
         euros = next(e for tope, e in R.MULTAS if exceso <= tope)
-        self.multar(euros, f"{quien}: {round(kmh)} en zona de {limite}")
+        puntos = next(n for tope, n in R.PUNTOS_EXCESO if exceso <= tope)
+        self.multar(euros, f"{quien}: {round(kmh)} en zona de {limite}", puntos)
         return True
 
-    def multar(self, euros, motivo):
+    def multar(self, euros, motivo, puntos=0):
         self.e["multas"].append({"eur": euros, "por": motivo, "km": self.e["stats"]["km"]})
         self.e["stats"]["multas"] = self.e["stats"].get("multas", 0) + 1
         self.avisar(f"Multa de {euros} €. {motivo}", "mal")
+        self._quitar_puntos(puntos)
 
     def _cobrar_multas(self, concepto, recargo=1.0):
         total = round(sum(x["eur"] for x in self.e["multas"]) * recargo)

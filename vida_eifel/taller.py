@@ -61,12 +61,20 @@ class Taller:
             raise Aviso("Nadie se fía de un coche tan golpeado: pásate por el taller")
         if c["ruedas"]["uso"] >= R.USO_MAXIMO:
             raise Aviso("Las ruedas están acabadas: cámbialas en un taller")
+        if c.get("deposito", 1) <= 0:
+            raise Aviso("Sin gasolina no llegas: reposta o llama a la grúa")
 
     def coste_reparacion(self, coche, dano) -> int:
         if dano < 1:
             return 0
         p = self.precio(coche)
         return round(max(40, min(p * 0.5, p * dano / 6000)))
+
+    def coste_taller(self, coche) -> int:
+        """Dejarlo a punto: golpes y averías, con lo que cubra el seguro."""
+        c = self.e["garaje"][coche]
+        coste = self.coste_reparacion(coche, c["dano"]) * self._seguro(coche)["taller"]
+        return round(coste + (self.precio(coche) * 0.03 if c.get("tara") == "sed" else 0))
 
     def coste_grua(self, coche) -> int:
         u, km = self.u, 5.0
@@ -75,7 +83,9 @@ class Taller:
             km = math.hypot(s["x"] - u.x, s["z"] - u.z) / 1000
         c = self.e["garaje"][coche]
         ruedas = self.precio_ruedas(coche, c["ruedas"]["tipo"]) if c["ruedas"]["uso"] >= R.USO_ILEGAL else 0
-        return round(R.GRUA_BASE + R.GRUA_KM * km + R.GRUA_RECARGO * (self.coste_reparacion(coche, c["dano"]) + ruedas))
+        litros = R.GRUA_LITROS * R.PRECIO_LITRO if c.get("deposito", 1) <= 0 else 0
+        return round((R.GRUA_BASE + R.GRUA_KM * km) * self._seguro(coche)["grua"]
+                     + R.GRUA_RECARGO * (self.coste_taller(coche) + ruedas + litros))
 
     def valor_venta(self, coche) -> int:
         c = self.e["garaje"][coche]
@@ -101,13 +111,14 @@ class Taller:
 
     def hacer_reparar(self, coche):
         c = self._mio(coche)
-        coste = self.coste_reparacion(coche, c["dano"])
+        coste = self.coste_taller(coche)
         if not coste:
             raise Aviso("No hay nada que reparar")
         self._aqui(coche)
         self._exigir("taller", "a un taller")
         self._pagar(coste, f"Taller: {coche}")
         c["dano"] = 0.0
+        c.pop("tara", None)
         self.avisar("Coche reparado. En el juego, repáralo también desde su menú", "bien")
 
     def hacer_ruedas(self, coche, tipo):
@@ -125,12 +136,16 @@ class Taller:
     def hacer_grua(self):
         """Salida cuando el coche no puede seguir: más caro, pero desde cualquier sitio."""
         c = self._mio(self.coche)
-        if c["dano"] < 1 and c["ruedas"]["uso"] < R.USO_ILEGAL:
+        seco = c.get("deposito", 1) <= 0
+        if c["dano"] < 1 and c["ruedas"]["uso"] < R.USO_ILEGAL and not seco:
             raise Aviso("El coche no necesita grúa")
         if self.activo:
             self._fallar("Se lo ha llevado la grúa")
         self.cobrar(-self.coste_grua(self.coche), "Grúa y reparación urgente")
         c["dano"] = 0.0
+        c.pop("tara", None)
+        if seco:
+            c["deposito"] = float(R.GRUA_LITROS)
         if c["ruedas"]["uso"] >= R.USO_ILEGAL:
             c["ruedas"]["uso"] = 0.0
         self.avisar("La grúa ha dejado el coche listo", "bien")
@@ -138,22 +153,15 @@ class Taller:
     def hacer_comprar(self, coche):
         if coche not in POR_NOMBRE and coche not in self.e["vistos"]:
             raise Aviso("Coche desconocido")
-        if coche in self.e["garaje"]:
-            raise Aviso("Ya es tuyo")
-        if not self.permitido(coche):
-            raise Aviso("Necesitas un carnet superior")
-        if self.e["multas"]:
-            raise Aviso("Paga antes tus multas pendientes")
         precio = self.precio(coche)
-        if self.e["dinero"] < precio:
-            raise Aviso(f"Te faltan {precio - self.e['dinero']} €")
+        self._puede_comprar(coche, precio)
         tienda = self.mundo.vende(coche)
         if not self.en_cualquier_sitio:
             s = self.sitio("compra")
             if s is None or s["id"] != tienda["id"]:
                 raise Aviso(f"Se vende en {tienda['nombre']} ({tienda['pueblo']}): ve allí y para el coche")
         self.cobrar(-precio, f"Compra: {coche}")
-        self.e["garaje"][coche] = {"km": 0.0, "dano": 0.0, "pagado": precio,
+        self.e["garaje"][coche] = {"km": 0.0, "dano": 0.0, "pagado": precio, "deposito": float(R.DEPOSITO),
                                    "ruedas": ruedas_nuevas("deportivo" if precio >= 60_000 else "turismo")}
         self.avisar(f"¡{coche} es tuyo! Elígelo en el juego para conducirlo", "bien")
         if not self.activo:
@@ -167,6 +175,7 @@ class Taller:
         self._exigir("compra", "a un concesionario")
         valor = self.valor_venta(coche)
         del self.e["garaje"][coche]
+        self.e["seguros"].pop(coche, None)
         self.cobrar(valor, f"Venta: {coche}")
         self.avisar(f"{coche} vendido por {valor} €")
         self.ofertas = []
