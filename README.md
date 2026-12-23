@@ -1,3 +1,5 @@
+![Vida Eifel, modo carrera no oficial para Assetto Corsa EVO](docs/img/portada.jpg)
+
 # Vida Eifel
 
 Modo carrera no oficial para el free roam de **Assetto Corsa EVO**, dentro del propio juego: trabaja, compra coches,
