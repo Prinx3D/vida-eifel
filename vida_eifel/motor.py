@@ -10,12 +10,14 @@ from pathlib import Path
 from . import reglas as R
 from .carreteras import Red, escribir_json, leer_json
 from .aviso import Aviso
+from .capitulos import Capitulos
 from .coches import CATALOGO, POR_NOMBRE, PRECIO_DESCONOCIDO, identificar
 from .historia import INICIO, Historia, historia_antigua, historia_nueva
 from .mundo import eifel
 from .rally import Rally
 from .taller import Taller, ruedas_nuevas
 from .telemetria import Muestra
+from .temporadas import Temporadas, temporada_nueva
 from .trafico import Trafico
 
 G_SUAVIZADO = 0.25      # s
@@ -33,10 +35,11 @@ def estado_nuevo() -> dict:
             "espejo": 0.0, "espejo_manual": 0, "historial": [],
             "mapa": {"ok": False, "fallo": False, "bien": 0, "total": 0}, "libre": 0,
             "multas": [], "rally": {}, "tramos": [], "ritmo": 1.0, "historia": historia_nueva(),
+            "temporada": temporada_nueva(),
             "stats": {"km": 0.0, "encargos": 0, "fallidos": 0, "ganado": 0, "vmax": 0.0}}
 
 
-class Motor(Trafico, Taller, Rally, Historia):
+class Motor(Trafico, Taller, Rally, Historia, Capitulos, Temporadas):
     _estado_nuevo = staticmethod(estado_nuevo)
 
     def __init__(self, carpeta: Path | None = None, semilla=None):
@@ -61,6 +64,7 @@ class Motor(Trafico, Taller, Rally, Historia):
         self._m_mapa = 0.0
         self._iniciar_trafico()
         self._iniciar_rally()
+        self._iniciar_capitulos()
         self.previa: Muestra | None = None
         self.coche = ""
         self.g = 0.0
@@ -151,6 +155,7 @@ class Motor(Trafico, Taller, Rally, Historia):
                 pass
             elif not self.ofertas and self._reloj - self._t_ofertas > 5:
                 self._generar_ofertas()
+            self._tick_capitulos(m)
             self._avanzar_historia()
             if time.monotonic() - self._t_guardado > 30:
                 self.guardar()
@@ -389,7 +394,7 @@ class Motor(Trafico, Taller, Rally, Historia):
 
     def _multiplicador(self):
         alq = 1.0 if self.coche in self.e["garaje"] else R.FACTOR_ALQUILER
-        return R.PAGO * alq * R.DIFICULTAD[self.e["dificultad"]] * (1 + 0.02 * (self.nivel - 1))
+        return self.ventaja("encargos") * R.PAGO * alq * R.DIFICULTAD[self.e["dificultad"]] * (1 + 0.02 * (self.nivel - 1))
 
     def _objetivo(self):
         a = self.activo
@@ -413,6 +418,8 @@ class Motor(Trafico, Taller, Rally, Historia):
             if a["parado"] > 1:
                 a.update(fase="entrega", t=0.0, parado=0.0, armado=False)
                 self._fijar_guia(nudo=a["destino"], base=a["base"])
+                if a.get("historia"):
+                    self._recogida_historia()
                 self.avisar("¡Listo! El tiempo empieza al arrancar" if a["tipo"] == "crono" else "Recogido. ¡En marcha!")
             return
         if not a["armado"]:         # el reloj no corre hasta que el coche se mueve
@@ -466,6 +473,8 @@ class Motor(Trafico, Taller, Rally, Historia):
         self.e["stats"]["encargos"] += 1
         self.cobrar(pago, f"{a['nombre']}: {a['texto']}")
         self.avisar(f"{a['nombre']} completado: +{pago:.0f} € ({detalle})", "bien")
+        if a.get("historia"):
+            self._entrega_historia(a)
         self.activo = self.guia = None
         self.ofertas = []
         self.guardar()
@@ -760,7 +769,7 @@ class Motor(Trafico, Taller, Rally, Historia):
                 "pruebas": [dict(p, logro=e["pruebas"].get(p["id"])) for p in R.PRUEBAS],
                 "radares": [dict(r, punto=self.red.nudos[r["nudo"]][:2]) for r in e["radares"]],
                 "coches": coches, "garaje": garaje, "stats": e["stats"], "historial": e["historial"],
-                "historia": self._vista_historia(), "eventos": self.eventos,
+                "historia": self._vista_historia(), "temporada": self._vista_temporada(), "eventos": self.eventos,
             }
 
     def hud(self) -> dict:
@@ -774,7 +783,8 @@ class Motor(Trafico, Taller, Rally, Historia):
                  "coche": {"dano": round(c["dano"]), "uso": round(c["ruedas"]["uso"]),
                            "mal": c["dano"] > R.DANO_MULTA or c["ruedas"]["uso"] >= R.USO_ILEGAL} if c else None}
             resto, ang = self._guia() if self.guia else (None, None)
-            v.update(resto=resto, angulo=ang, tarea=self._tarea(), mision=self._mision(), nueva=self.e["historia"]["paso"] == INICIO)
+            v.update(resto=resto, angulo=ang, tarea=self._tarea(), mision=self._mision(), nueva=self.e["historia"]["paso"] == INICIO,
+                     escenas=self.e["historia"]["escenas"])
             s = self.sitio() if m.vivo else None
             if s and (s.get("taller") or s.get("ruedas") or s.get("marcas")):
                 v["aqui"] = s["nombre"]
@@ -799,8 +809,9 @@ class Motor(Trafico, Taller, Rally, Historia):
                 return t(r["nombre"], "Ve a la salida y para el coche")
             if r["fuera"] > 1:
                 return t(r["nombre"], "Vuelve al tramo", mal=True)
-            return t(r["nombre"], "Reconocimiento" if r["reconocer"] else f"{r['t'] + r['pena']:.1f} s",
-                     f"+{r['pena']} s por golpes" if r["pena"] else None, barra=100 * r["i"] / (len(r["puntos"]) - 1))
+            nota, dif = self._nota_rally(r), self._diferencia(r)
+            return t(r["nombre"], "Reconocimiento" if r["reconocer"] else f"{r['t'] + r['pena']:.1f} s" + (f" · {dif}" if dif else ""),
+                     nota, f"+{r['pena']} s por golpes" if r["pena"] else None, barra=100 * r["i"] / (len(r["puntos"]) - 1))
         if self.activo:
             a = self.activo
             if a["fase"] == "recogida":

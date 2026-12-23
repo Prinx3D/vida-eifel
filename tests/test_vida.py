@@ -586,7 +586,8 @@ class TestHistoria(unittest.TestCase):
         m._ficha(eifel().tramos[0]["id"])["visto"] = True
         mover(m, s, lambda: paso() == "fin", 1)
         self.assertEqual(paso(), "fin")
-        self.assertIn("tuyo", m.hud()["mision"]["texto"])
+        self.assertIn("tuyo", m.hud()["escenas"][0]["lineas"][0][1])
+        self.assertEqual(m.hud()["mision"]["id"], "1.1")
         json.dumps(m.vista())
 
     def test_sin_mapa_no_se_atasca(self):

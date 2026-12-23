@@ -10,6 +10,7 @@ import time
 
 from . import reglas as R
 from .aviso import Aviso
+from .capitulos import capitulos_nuevos
 from .carreteras import Red
 from .taller import ruedas_nuevas
 
@@ -54,12 +55,13 @@ PASOS = [
 POR_ID = {p["id"]: p for p in PASOS}
 ORDEN = [INICIO] + [p["id"] for p in PASOS] + [FIN]
 DESPEDIDA = ("Ya sabes todo lo que te puedo enseñar. Con lo último que te he pagado tienes para unas ruedas mixtas y tu "
-             "primer rally. A partir de aquí, el Eifel es tuyo: ahorra, sácate los carnets y cámbiame ese trasto por algo serio.")
+             "primer rally. A partir de aquí, el Eifel es tuyo: ahorra, sácate los carnets y cámbiame ese trasto por algo serio. "
+             "Espera, que llaman a la puerta.")
 CONSEJOS = {"encargos", "rally", "garaje", "tienda", "lugares", "carnets", "mapa", "carrera"}
 
 
 def historia_nueva() -> dict:
-    return {"paso": INICIO, "inicial": None, "consejos": []}
+    return {"paso": INICIO, "inicial": None, "consejos": [], **capitulos_nuevos()}
 
 
 def historia_antigua(garaje) -> dict:
@@ -86,7 +88,13 @@ class Historia:
                 if p["euros"]:
                     self.cobrar(p["euros"], f"Lola: {p['titulo']}")
                 self.avisar(f"Misión cumplida: {p['titulo']}" + (f" (+{p['euros']} €)" if p["euros"] else ""), "bien")
+            if h["paso"] == FIN:
+                self._escena([["Lola", DESPEDIDA]], "El Eifel es tuyo")
             self.guardar()
+        if h["paso"] == FIN:
+            self._avanzar_capitulos()
+            self._premios_nivel()
+            self._revisar_coleccion()
 
     # ------------------------------------------------------------ acciones
     def hacer_empezar(self, coche, dificultad="normal"):
@@ -149,15 +157,14 @@ class Historia:
         p = POR_ID.get(self.e["historia"]["paso"])
         if p:
             return {"id": p["id"], "titulo": p["titulo"], "objetivo": p["objetivo"], "texto": p["texto"]}
-        if self.e["historia"]["paso"] == FIN and self.inicial:
-            return {"id": FIN, "titulo": "", "objetivo": "", "texto": DESPEDIDA}
-        return None
+        return self._mision_capitulo() if self.e["historia"]["paso"] == FIN else None
 
     def _vista_historia(self) -> dict:
         h = self.e["historia"]
         n = ORDEN.index(h["paso"])
         p = POR_ID.get(h["paso"], {})
         return {"paso": h["paso"], "inicial": h["inicial"], "consejos": h["consejos"], "iniciales": R.INICIALES,
+                **self._vista_capitulos(),
                 "texto": p.get("texto", DESPEDIDA), "boton": p.get("boton"), "euros": p.get("euros", 0),
                 "pasos": [{"id": q["id"], "titulo": q["titulo"], "objetivo": q["objetivo"], "hecho": i < n}
                           for i, q in enumerate(PASOS, 1)]}

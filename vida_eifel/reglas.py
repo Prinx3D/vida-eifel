@@ -135,3 +135,38 @@ RALLY_BASE, RALLY_KM, RALLY_XP = 350, 260, 130
 RALLY_RECONOCER_KM = 70
 RALLY_GOLPE_S = 5
 RIVALES = ("Krüger", "Nyström", "Baptiste", "Fontana", "Okafor", "Lindqvist", "Saarinen", "Weber")
+
+# ---- Historia y temporadas (ver guion.py, capitulos.py y temporadas.py)
+DEUDA = (2_000, 12_000, 30_000)     # euros de cada aportación al taller de Lola
+APORTES = (500, 2_000, 10_000)      # botones para aportar
+PASO_XP = 60
+TESTIMONIO_SAT = 90                 # satisfacción a partir de la cual el pasajero lo cuenta todo
+BUSCAR_ZONA, BUSCAR_M = 900, 45     # radio de la zona de búsqueda y a qué distancia se encuentra el tramo
+KRUGER = (1.0, 1.05)                # tiempo de Krüger en los rallys de la historia; 1 es el ritmo del jugador
+DUELO, REVANCHA = 1.01, 0.02        # tiempo de Krüger en el duelo, y cuánto afloja tras cada derrota tuya
+# Clientes con nombre: cada estrella sube el pago un 5 %.
+ESTRELLAS, ESTRELLA_PAGO, CLIENTE_ESPERA = 5, 0.05, 2
+# Mejoras del taller. efecto: qué multiplica y por cuánto.
+MEJORAS = {
+    "cafetera": {"nombre": "Cafetera nueva", "precio": 8_000, "efecto": {"encargos": 1.05},
+                 "texto": "Los clientes esperan contentos: los encargos pagan un 5 % más."},
+    "elevador": {"nombre": "Segundo elevador", "precio": 40_000, "efecto": {"taller": 0.8},
+                 "texto": "Reparar cuesta un 20 % menos en cualquier taller."},
+    "camion": {"nombre": "Camión del equipo", "precio": 90_000, "efecto": {"grua": 0.5},
+               "texto": "Lola va a buscarte: la grúa cuesta la mitad."},
+    "equipo": {"nombre": "Equipo de rally", "precio": 200_000, "efecto": {"rally": 1.25},
+               "texto": "Los rallys y las contrarreloj de competición pagan un 25 % más."},
+    "tejado": {"nombre": "Tejado sin goteras", "precio": None, "efecto": {"encargos": 1.05},
+               "texto": "Los encargos pagan un 5 % más. No se compra: alguien tendrá que subirse a una escalera."},
+}
+# Medallas del cuaderno, en km/h de media por tramo. El oro es el tiempo de Lola y Krüger.
+CUADERNO_KMH = (45, 55, 64)
+# nivel -> premio. Después del último, el mismo cada diez niveles.
+PREMIOS_NIVEL = {5: 5_000, 10: 20_000, 15: 50_000, 20: 100_000, 30: 250_000, 40: 500_000, 50: 1_000_000}
+TROFEO_DESDE, TROFEO_PRECIO = 600_000, 0.1
+CRONO_KMH = 80                      # ritmo de referencia en las contrarreloj por carretera
+PUNTOS = (10, 8, 6, 5, 4, 3, 2, 1)
+TEMPORADA_PREMIO, TEMPORADA_TOPE = 12_000, 120_000      # por número de temporada, hasta el tope
+COPA_PREMIO, COPA_EIFEL_PREMIO = 15_000, 250_000
+REPARTO_PREMIO = (1.0, 0.5, 0.3, 0.2, 0.1, 0.1, 0.1, 0.1)
+RIVAL_PRINCIPAL, RIVAL_MEJORA = 1.03, 0.008     # su tiempo en la temporada 1 y cuánto baja en cada una

@@ -66,7 +66,7 @@ class Taller:
         if dano < 1:
             return 0
         p = self.precio(coche)
-        return round(max(40, min(p * 0.5, p * dano / 6000)))
+        return round(max(40, min(p * 0.5, p * dano / 6000)) * self.ventaja("taller"))
 
     def coste_grua(self, coche) -> int:
         u, km = self.u, 5.0
@@ -75,7 +75,8 @@ class Taller:
             km = math.hypot(s["x"] - u.x, s["z"] - u.z) / 1000
         c = self.e["garaje"][coche]
         ruedas = self.precio_ruedas(coche, c["ruedas"]["tipo"]) if c["ruedas"]["uso"] >= R.USO_ILEGAL else 0
-        return round(R.GRUA_BASE + R.GRUA_KM * km + R.GRUA_RECARGO * (self.coste_reparacion(coche, c["dano"]) + ruedas))
+        return round((R.GRUA_BASE + R.GRUA_KM * km) * self.ventaja("grua")
+                     + R.GRUA_RECARGO * (self.coste_reparacion(coche, c["dano"]) + ruedas))
 
     def valor_venta(self, coche) -> int:
         c = self.e["garaje"][coche]

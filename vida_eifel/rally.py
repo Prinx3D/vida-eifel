@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import math
-import random
 
 from . import reglas as R
 from .aviso import Aviso
@@ -19,7 +18,7 @@ class Rally:
         return (self.mundo.tramos if self.e["mapa"]["ok"] else []) + self.e["tramos"]
 
     def _tramo(self, id):
-        t = next((t for t in self.tramos() if t["id"] == id), None)
+        t = next((t for t in self.tramos() + self.asfaltados() if t["id"] == id), None)
         if t is None:
             raise Aviso("Ese tramo no existe")
         return t
@@ -29,28 +28,35 @@ class Rally:
 
     # ------------------------------------------------------------ acciones
     def hacer_rally(self, id, reconocer=False):
-        t = self._tramo(id)
+        self._salir_a_rally(self._tramo(id), reconocer)
+
+    def _salir_a_rally(self, t, reconocer, modo=None):
+        """modo: None suelto; "accidente" y "duelo" de la historia; "liga" y "copa" de las temporadas."""
+        id = t["id"]
         f = self._ficha(id)
         if self.activo or self.prueba or self.rally or self.grabando:
             raise Aviso("Termina antes lo que tienes en marcha")
         if self.u is None or self.m.online:
             raise Aviso("Entra en el free roam de un jugador")
         if not reconocer:
-            if not f["visto"]:
+            if not f["visto"] and not modo:
                 raise Aviso("Primero hay que reconocer el tramo")
             c = self.e["garaje"].get(self.coche)
             if not c:
                 raise Aviso("La agencia no deja correr rallys con sus coches: necesitas uno propio")
-            if c["ruedas"]["tipo"] != "mixto":
+            if c["ruedas"]["tipo"] != "mixto" and not t.get("asfalto"):
                 raise Aviso("Hacen falta neumáticos mixtos de rally")
             self._apto()
         # Un tramo se puede empezar por la punta más cercana.
         pts = t["puntos"]
         u = (self.u.x, self.u.z)
-        if math.dist(u, pts[-1]) < math.dist(u, pts[0]):
+        if modo not in ("accidente", "duelo") and math.dist(u, pts[-1]) < math.dist(u, pts[0]):
             pts = pts[::-1]
         self.rally = {"id": id, "nombre": t["nombre"], "m": t["m"], "puntos": pts, "reconocer": bool(reconocer),
+                      "modo": modo, "asfalto": bool(t.get("asfalto")), "rivales": [],
                       "fase": "ir", "i": 0, "t": 0.0, "pena": 0, "fuera": 0.0, "parado": 0.0}
+        if not reconocer:
+            self.rally["rivales"] = self._rivales(self.rally, f["veces"] + 1)
         self._fijar_guia(pts[0])
         self.avisar(f"Ve a la salida de {t['nombre']} y para el coche")
 
@@ -59,6 +65,7 @@ class Rally:
         self._ficha(id)["cortado"] = True
         if self.rally and self.rally["id"] == id:
             self._fin_rally()
+        self._sustituir_prueba(id)
 
     def hacer_grabar_tramo(self):
         if self.grabando:
@@ -134,24 +141,25 @@ class Rally:
                 self.e["xp"] += 40
                 self.cobrar(R.RALLY_RECONOCER_KM * km, f"Reconocimiento: {r['nombre']}")
             self.avisar(f"{r['nombre']} reconocido: ya puedes correrlo", "bien")
+            self._reconocido_historia(r)
             return self._fin_rally()
         t = r["t"] + r["pena"]
-        base = r["m"] / (R.RALLY_KMH / 3.6)
+        base, donde = self._base_rally(r)
         f["veces"] += 1
-        azar = random.Random(f"{r['id']}-{f['veces']}")
-        rivales = [(round(base * self.e["ritmo"] * azar.uniform(0.93, 1.18), 1), n) for n in azar.sample(R.RIVALES, 5)]
-        tabla = sorted(rivales + [(round(t, 1), "Tú")])
+        tabla = sorted(r["rivales"] + [(round(t, 1), "Tú")])
         puesto = next(i for i, x in enumerate(tabla) if x[1] == "Tú")
         # Los rivales se acercan poco a poco al nivel del jugador.
-        self.e["ritmo"] = max(0.5, min(1.8, self.e["ritmo"] * 0.7 + 0.3 * t / base))
+        donde["ritmo"] = max(0.5, min(1.8, donde["ritmo"] * 0.7 + 0.3 * t / base))
         f["mejor"] = min(f["mejor"] or 1e9, round(t, 1))
         f["puesto"] = min(f["puesto"] or 9, puesto + 1)
         f["tabla"] = [[n, s] for s, n in tabla]
         self.e["xp"] += R.RALLY_XP
         self.e["stats"]["rallys"] = self.e["stats"].get("rallys", 0) + 1
-        premio = (R.RALLY_BASE + R.RALLY_KM * km) * R.RALLY_PUESTOS[puesto] * R.DIFICULTAD[self.e["dificultad"]]
+        premio = ((R.RALLY_BASE + R.RALLY_KM * km) * R.RALLY_PUESTOS[min(puesto, 5)] * self.ventaja("rally")
+                  * R.DIFICULTAD[self.e["dificultad"]])
         self.cobrar(premio, f"Rally: {r['nombre']}")
-        self.avisar(f"{r['nombre']}: {puesto + 1}.º de 6 en {t:.1f} s (+{premio:.0f} €)", "bien" if puesto < 3 else "info")
+        self.avisar(f"{r['nombre']}: {puesto + 1}.º de {len(tabla)} en {t:.1f} s (+{premio:.0f} €)", "bien" if puesto < 3 else "info")
+        self._tras_rally(r, tabla, puesto)
         self._fin_rally()
 
     def _fin_rally(self):
