@@ -215,7 +215,8 @@ class Calle:
                 for pts in (d["puntos"], d["puntos"][::-1]):
                     if math.dist(pts[0], (m.x, m.z)) < 18 and self._de_frente(*pts[2]):
                         self.zona = {"d": d, "puntos": pts, "i": 0, "t": 0.0}
-                        self.avisar(f"Zona de velocidad media: {d['nombre']}, {d['m'] / 1000:.1f} km".replace(".", ","))
+                        if self.e["media"].get(d["id"], {}).get("medalla") != 3:
+                            self.avisar(f"Zona de velocidad media: {d['nombre']}, {d['m'] / 1000:.1f} km".replace(".", ","))
                         return
             return
         z["t"] += dt
@@ -236,6 +237,8 @@ class Calle:
         self._enfriar_zona[d["id"]] = self._reloj + 20
         self.zona = None
         f = self.e["media"].setdefault(d["id"], {"medalla": 0, "mejor": 0})
+        if f["medalla"] == 3 and v <= f["mejor"]:       # con el oro, solo se avisa si te superas
+            return
         f["mejor"] = max(f["mejor"], round(v))
         med = sum(v >= x for x in d["marcas"])
         if med > f["medalla"]:

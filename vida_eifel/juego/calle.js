@@ -43,7 +43,7 @@
                 .concat(l.map(function (g) {
                     if (!g.estado) { return fila("Sin pistas", ["Te faltan " + num(g.falta) + " km de carretera nueva"]); }
                     if (g.estado === "pista") { return fila("Un coche abandonado", [g.texto], [accion("Ir a la zona", "ir_pista", { n: g.n }, { si: true, no: A.enMarcha(S) })]); }
-                    if (g.estado !== "abandonado") { return fila(g.coche, [g.estado === "restaurado" ? "Restaurado: está en tu garaje" : "Lo vendiste como estaba"]); }
+                    if (g.estado !== "abandonado") { return fila(g.coche, [g.estado === "restaurado" ? "Lo devolviste a la carretera" : "Lo vendiste como estaba"]); }
                     return fila(g.coche, ["Restaurarlo cuesta " + eur(g.restaurar) + ", en un taller", g.permitido ? null : "Necesitas un carnet superior para quedártelo"],
                         [accion("Restaurar", "restaurar", { n: g.n }, { si: true, no: !g.permitido || S.dinero < g.restaurar, confirma: "¿Restaurar?" }),
                             accion("Vender " + eur(g.chatarra), "chatarra", { n: g.n }, { confirma: "¿Vender?" })]);

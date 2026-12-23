@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.4.0
+
+- Gasolina: tu coche tiene depósito y se llena, pagando, en las gasolineras del mapa. La grúa también lleva.
+- Carnet por puntos, con recuperación por conducir bien o con un curso.
+- Saltarse un control abre una persecución: despístalos o paga.
+- Pestaña *Retos*: zonas de velocidad media, retos de velocidad punta y seis coches abandonados que se restauran.
+- Coches de ocasión que cambian cada semana, con kilómetros y averías ocultas.
+- Seguro básico y a todo riesgo para cada coche.
+- Garajes en cinco pueblos. Las partidas de la 0.3 conservan todos sus coches.
+
 ## 0.3.0
 
 - Bienvenida con Lola, explicación del modo y elección de dificultad.

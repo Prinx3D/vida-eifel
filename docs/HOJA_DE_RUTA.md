@@ -2,14 +2,15 @@
 
 Qué hay, qué falta por confirmar y hacia dónde va Vida Eifel. No lleva fechas: es un orden, no una promesa.
 
-> **Nada de lo que aparece aquí se ha probado todavía dentro del juego real.** *Hecho* significa que está programado y
-> probado con el simulador, la vista previa y el código del cargador de apps, no que funcione ya en Assetto Corsa EVO.
+> **La 0.3 ya se ha probado dentro del juego y, en general, funciona.** Falta confirmarla punto por punto. *Hecho*
+> significa que está programado y probado con el simulador, la vista previa y el código del cargador de apps; la 0.4
+> todavía no se ha probado en Assetto Corsa EVO.
 
 Las ideas marcadas con ★ son las pedidas para el modo; el resto son propuestas.
 
 ## Hecho
 
-Programado, **sin probar en el juego real**.
+Programado. Lo de la 0.4, **sin probar en el juego real**.
 
 - [x] 0.1: economía, encargos, pruebas de carnet, compra de coches, progresión y retos de velocidad.
 - [x] 0.2: integrado en los menús del juego con un solo instalador.
@@ -23,6 +24,13 @@ Programado, **sin probar en el juego real**.
 - [x] 0.3: misión principal de presentación y primer coche a elegir entre cuatro.
 - [x] 0.3: interfaz con la fuente, la escala y los colores del juego, según los documentan otros mods.
 - [x] 0.3: repositorio preparado para colaborar.
+- [x] 0.4: repostar pagando en las gasolineras del mapa.
+- [x] 0.4: carnet por puntos y curso para recuperarlos, sin bloquear la historia.
+- [x] 0.4: persecución si te saltas un control, con tiempo para despistarla.
+- [x] 0.4: zonas de velocidad media, además de los retos puntuales.
+- [x] 0.4: coches de ocasión que rotan cada semana, con kilómetros y taras.
+- [x] 0.4: coches abandonados en graneros, con pistas al explorar.
+- [x] 0.4: seguro del coche y garajes comprables.
 
 Hecho y comprobado, porque no depende del juego:
 
@@ -43,6 +51,11 @@ Aquí es donde más ayuda hace falta. Si pruebas algo, funcione o no,
 - [ ] Los daños y el desgaste de ruedas suben a un ritmo creíble.
 - [ ] Los cuatro coches iniciales se pueden usar en el free roam sin haberlos comprado en el juego.
 - [ ] Los caminos de tierra de los rallys son transitables.
+- [ ] Las gasolineras y los garajes del mapa se reconocen al parar en ellos.
+- [ ] El depósito baja a un ritmo creíble.
+- [ ] Una persecución se puede ganar, pero cuesta.
+- [ ] Las zonas de velocidad media empiezan y acaban donde dice el mapa, y sus medallas son alcanzables.
+- [ ] Se puede llegar a los seis coches abandonados.
 - [ ] ★ La interfaz se parece a la del juego. Hay que compararla con capturas de sus menús y afinarla.
 
 ## Siguiente
@@ -51,10 +64,6 @@ Lo primero es arreglar lo que falle en el bloque anterior. Después, ideas que n
 
 - [ ] Publicar una versión que se pueda descargar sin cuenta de GitHub.
 - [ ] ★ Dar a conocer el proyecto en la comunidad hispana.
-- [ ] Repostar pagando en las gasolineras del mapa.
-- [ ] Carnet por puntos: perderlos al correr y un curso para recuperarlos. Perderlos no debe bloquear la historia.
-- [ ] Coches de ocasión que rotan cada semana, con kilómetros y taras. Cuentan para la colección.
-- [ ] Zonas de velocidad media, además de los retos puntuales.
 
 ## Más adelante
 
@@ -70,9 +79,7 @@ Ideas grandes, o que necesitan que lo anterior esté asentado:
   - [ ] Endgame: colección de coches, premios por nivel, temporadas y copas.
   - [ ] Festival: calendario de eventos por estaciones, con copas de rally y asfalto. Se apoya en las temporadas.
 - [ ] Retratos y voz para los personajes.
-- [ ] Persecución: si te saltas un control, orden de búsqueda y tiempo para despistarla.
-- [ ] Coches abandonados en graneros, con pistas al explorar.
-- [ ] Seguro del coche, taller propio y garajes comprables. El taller propio se decide con las mejoras del de Lola.
+- [ ] Taller propio. Se decide con las mejoras del de Lola.
 
 Dependen de encontrar una forma segura de hacerlo en el juego, que hoy no conocemos
 ([límites](DISENO.md#límites-reales)):
@@ -89,7 +96,7 @@ El trabajo se reparte en dos áreas para no pisarse. Cada una revisa a la otra.
 
 | Área | Lleva | Revisa |
 | --- | --- | --- |
-| **Juego** | Instalador, interfaz, mapa, policía, rallys, talleres, fallos, versiones y esta hoja de ruta. De lo pendiente: gasolineras, carnet por puntos, coches de ocasión, velocidad media, seguro y garajes | Que la historia encaje con lo que ya funciona y que quepa en pantalla |
+| **Juego** | Instalador, interfaz, mapa, policía, rallys, talleres, fallos, retos, coches de ocasión, seguros, garajes, versiones y esta hoja de ruta | Que la historia encaje con lo que ya funciona y que quepa en pantalla |
 | **Historia** | [HISTORIA.md](HISTORIA.md), los textos de los personajes y su código: capítulos, clientes con nombre, rivales, mejoras del taller de Lola, temporadas y copas | Que los textos y las cifras nuevas del juego no contradigan la historia |
 
 Las normas para no chocar están en [CONTRIBUTING.md](../CONTRIBUTING.md#para-no-chocar).

@@ -46,7 +46,7 @@ class Trafico:
                 if d < 22:
                     p["hecho"] = True
                     if not self._medir(m.kmh, p["limite"], "Radar móvil de la policía"):
-                        self.avisar("Había una patrulla con radar, y ibas bien", "bien")
+                        self.avisar("Había una patrulla con radar, e ibas bien", "bien")
             elif not self.prueba and not self.busca and self._misma_carretera(m, p["nudo"]):
                 self.control = {"p": p, "t": 0.0, "min": d, "dist": round(d)}
                 self.avisar("Control de policía: para junto a la patrulla", "mal")
