@@ -78,7 +78,9 @@ python -m unittest discover -s tests
 
 `--simular` conduce solo por las carreteras del Eifel y abre en el navegador la misma pantalla que se ve en el juego.
 
-Ideas apuntadas: [docs/IDEAS.md](docs/IDEAS.md). Cambios: [CHANGELOG.md](CHANGELOG.md).
+Qué está hecho, qué falta por comprobar y qué viene después: [hoja de ruta](docs/HOJA_DE_RUTA.md). ¿Tienes una idea?
+[Propónla con la plantilla](https://github.com/Prinx3D/vida-eifel/issues/new?template=idea.yml). Cambios:
+[CHANGELOG.md](CHANGELOG.md).
 
 ## Licencia
 

@@ -1,0 +1,91 @@
+# Hoja de ruta
+
+Qué hay, qué falta por confirmar y hacia dónde va Vida Eifel. No lleva fechas: es un orden, no una promesa.
+
+> **Nada de lo que aparece aquí se ha probado todavía dentro del juego real.** *Hecho* significa que está programado y
+> probado con el simulador, la vista previa y el código del cargador de apps, no que funcione ya en Assetto Corsa EVO.
+
+Las ideas marcadas con ★ son las pedidas para el modo; el resto son propuestas.
+
+## Hecho
+
+Programado, **sin probar en el juego real**.
+
+- [x] 0.1: economía, encargos, pruebas de carnet, compra de coches, progresión y retos de velocidad.
+- [x] 0.2: integrado en los menús del juego con un solo instalador.
+- [x] 0.2: compra en los concesionarios del mapa.
+- [x] 0.2: talleres, desgaste de ruedas y cinco tipos de neumático.
+- [x] 0.2: reparación obligatoria de los daños.
+- [x] 0.2: radares con multas.
+- [x] 0.2: controles rutinarios y patrullas que cambian de sitio.
+- [x] 0.2: rallys en caminos de tierra y tramos propios.
+- [x] 0.3: bienvenida, instrucciones, ayuda y consejos en cada apartado.
+- [x] 0.3: misión principal de presentación y primer coche a elegir entre cuatro.
+- [x] 0.3: interfaz con la fuente, la escala y los colores del juego, según los documentan otros mods.
+- [x] 0.3: repositorio preparado para colaborar.
+
+Hecho y comprobado, porque no depende del juego:
+
+- [x] ★ Publicar el proyecto. Darlo a conocer está en *Siguiente*.
+
+## Por comprobar en el juego
+
+Aquí es donde más ayuda hace falta. Si pruebas algo, funcione o no,
+[cuéntalo](https://github.com/Prinx3D/vida-eifel/issues/new/choose). El detalle técnico está en
+[DISENO.md](DISENO.md#por-confirmar-en-el-juego-real).
+
+- [ ] El instalador deja el modo listo en un PC con el juego. En Windows sin el juego ya pasa la prueba automática.
+- [ ] El botón **VIDA EIFEL** aparece en el menú principal y en el de pausa.
+- [ ] La tecla J abre la carrera y no choca con otra.
+- [ ] El panel de conducción se actualiza sin tirones.
+- [ ] El mapa coincide: tras conducir un poco sale el aviso «Situado en el mapa».
+- [ ] La flecha señala hacia el lado correcto.
+- [ ] Los daños y el desgaste de ruedas suben a un ritmo creíble.
+- [ ] Los cuatro coches iniciales se pueden usar en el free roam sin haberlos comprado en el juego.
+- [ ] Los caminos de tierra de los rallys son transitables.
+- [ ] ★ La interfaz se parece a la del juego. Hay que compararla con capturas de sus menús y afinarla.
+
+## Siguiente
+
+Lo primero es arreglar lo que falle en el bloque anterior. Después, ideas que no dependen de controlar el juego:
+
+- [ ] Publicar una versión que se pueda descargar sin cuenta de GitHub.
+- [ ] ★ Dar a conocer el proyecto en la comunidad hispana.
+- [ ] Repostar pagando en las gasolineras del mapa.
+- [ ] Carnet por puntos: perderlos al correr y un curso para recuperarlos.
+- [ ] Coches de ocasión que rotan cada semana, con kilómetros y taras.
+- [ ] Zonas de velocidad media, además de los retos puntuales.
+- [ ] Clientes con nombre y reputación.
+
+## Más adelante
+
+Ideas grandes, o que necesitan que lo anterior esté asentado:
+
+- [ ] ★ Traducir a otros idiomas cuando el modo esté pulido en español.
+- [ ] Más capítulos de la historia: un rival, el taller de Lola en apuros y una copa final.
+- [ ] Retratos y voz para los personajes.
+- [ ] Persecución: si te saltas un control, orden de búsqueda y tiempo para despistarla.
+- [ ] Festival: calendario de eventos por estaciones, con copas de rally y asfalto.
+- [ ] Coches abandonados en graneros, con pistas al explorar.
+- [ ] Seguro del coche, taller propio y garajes comprables.
+- [ ] Pilotos rivales que recuerdan los resultados.
+
+Dependen de encontrar una forma segura de hacerlo en el juego, que hoy no conocemos
+([límites](DISENO.md#límites-reales)):
+
+- [ ] ★ Coches de policía visibles aparcados en la carretera (hoy son puntos anunciados en el panel). Requiere una forma
+      de colocar objetos o coches en el free roam.
+- [ ] ★ Que el neumático elegido y su desgaste cambien el agarre real del coche.
+- [ ] ★ Rivales en pista en las carreras off-road, además de sus tiempos.
+- [ ] GPS del propio juego para llevarte al destino.
+
+## Proponer una idea
+
+1. Mira si ya está en esta página o en las [incidencias abiertas](https://github.com/Prinx3D/vida-eifel/issues).
+2. Abre la [plantilla **Idea**](https://github.com/Prinx3D/vida-eifel/issues/new?template=idea.yml). Hace falta una
+   cuenta de GitHub.
+3. Cuenta **qué propones** y, si puedes, **qué aporta al jugador**. Una idea por incidencia.
+
+Si ya está apuntada, comenta en su incidencia o abre una para desarrollarla. Las aceptadas se añaden a *Siguiente* o a
+*Más adelante*, y pasan a *Hecho* cuando están programadas. Para errores usa la
+[plantilla **Algo falla**](https://github.com/Prinx3D/vida-eifel/issues/new?template=fallo.yml).

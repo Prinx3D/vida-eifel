@@ -8,7 +8,8 @@ Gracias por querer echar una mano. No hace falta programar: probar el mod y cont
 - **Envía un diagnóstico**: en *Carrera → Grabar diagnóstico* conduce tres minutos y adjunta el CSV. Contiene la telemetría
   y la posición del coche en el juego, nada de tu ordenador.
 - **Corrige el mapa**: talleres, radares o caminos que no existen o están mal colocados.
-- **Propón ideas**. Mira antes [docs/IDEAS.md](docs/IDEAS.md) por si ya está.
+- **Propón ideas** con la [plantilla *Idea*](https://github.com/Prinx3D/vida-eifel/issues/new?template=idea.yml). Mira
+  antes la [hoja de ruta](docs/HOJA_DE_RUTA.md#proponer-una-idea) por si ya está.
 
 ## Programando
 
