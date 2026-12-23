@@ -4,35 +4,38 @@
 
 | Decisión | Motivo |
 | --- | --- |
-| Programa externo de solo lectura | Resiste mejor las actualizaciones, no toca archivos y no da ventaja online |
-| Python sin dependencias | Fácil de modificar; GitHub Actions genera el `.exe` |
-| Carreteras aprendidas al conducir | No tenemos las coordenadas del Eifel; además, explorar pasa a ser parte del juego |
+| La interfaz es una app de ACE UI App Loader | El juego dibuja sus menús con HTML y JavaScript, y este cargador permite añadir los nuestros sin tocar sus archivos ni inyectar una DLL |
+| La lógica está en un programa aparte y oculto | Las páginas del juego no pueden leer la telemetría completa ni guardar bien una partida |
+| Se comunican por ficheros | Las páginas del juego no tienen red (medido por ace-daily-portal) |
+| El mapa se valida al conducir | Viene de terceros: solo se usa si el coche circula de verdad por sus carreteras |
 | Dinero propio | No se mezcla con la economía ni el perfil del juego |
 
 ## Módulos
 
-`estructuras` (memoria compartida) → `telemetria` (normaliza a `Muestra`) → `motor` (reglas y estado) →
-`servidor` + `web` y `panel`. `carreteras` guarda el grafo y calcula rutas. `reglas` contiene todos los números.
+`estructuras` (memoria compartida) → `telemetria` (normaliza a `Muestra`) → `motor` (estado, encargos y carnets), con
+`taller` (garaje, ruedas, averías), `trafico` (límites, radares, policía) y `rally`. `mundo` es el mapa de serie y
+`carreteras` el grafo aprendido y las rutas. `reglas` contiene todos los números. `puente` habla con el juego,
+`instalador` lo coloca todo y `servidor` da la vista previa. La app del juego está en `vida_eifel/juego/`.
 
-## Límites de leer sin modificar
+## Límites reales
 
-No se puede impedir que uses un coche ajeno (se controla no pagándote), vaciar el depósito, impedir la reparación
-gratuita del juego, crear tráfico o rivales ni poner marcadores en el mapa del juego. EVO CAREER sí lo hace porque
-carga una DLL en el juego; ese camino es más potente, pero más frágil y arriesgado.
+Lo que este mod **no** hace, porque desde fuera del juego no hay una forma conocida y segura:
 
-## Por confirmar con el diagnóstico
+- **Poner coches de policía visibles.** Las patrullas son puntos del mapa que el panel anuncia.
+- **Cambiar el agarre.** Las ruedas gastadas tienen consecuencias en la carrera (contratos, multas, coste), no en la
+  física. El tipo elegido aquí tampoco cambia el que monta el juego.
+- **Impedir la reparación gratuita del juego.** Los daños que cuenta la carrera no se borran con ella: siguen pendientes
+  hasta que pagas el taller.
+- **Poner rivales en pista.** En los rallys se compite contra sus tiempos.
+- **Impedir usar un coche ajeno.** Se controla no pagándote.
 
-1. Que `status`, posición e identificador del jugador se publican en free roam.
-2. Que las coordenadas son absolutas y continuas en todo el mapa.
-3. El signo del volante, del que depende la corrección automática del mapa en espejo.
-4. La escala de `carDamage` (define el coste de las reparaciones) y de las fuerzas G.
-5. Los nombres internos de los coches (`car_model`).
+EVO CAREER hace más porque carga una DLL en el juego. Es más potente, pero más frágil y arriesgado.
 
-## Hoja de ruta
+## Por confirmar en el juego real
 
-- **0.2** Ajustes tras la primera prueba real; límites de los carnets y economía con datos reales.
-- **0.3** Botones de volante y mando, sonidos, zonas de velocidad media, multas de radar.
-- **0.4** Lugares con nombre (gasolinera, taller, paddock) marcados al pasar; repostar en la gasolinera.
-- **0.5** Historia por capítulos, reputación por cliente, retos diarios y logros.
-- **0.6** Eventos en circuito: comprobar primero qué datos de carrera se publican.
-- **Más adelante** Copia de la partida en la nube; estudiar la integración en los menús del juego.
+1. Que el botón aparece en el menú principal y en el de pausa, y que la tecla J no choca con otra.
+2. Que `hud.json` se relee bien varias veces por segundo sin tirones.
+3. Que las coordenadas de la telemetría son las del mapa (lo comprueba el mod solo: debe avisar «Situado en el mapa»).
+4. La escala de `carDamage` y de las fuerzas G, de las que dependen reparaciones y desgaste.
+5. Qué caminos de tierra son transitables. Los que no, se descartan con *Está cortado*.
+6. El signo del volante, del que depende la corrección automática de la flecha.

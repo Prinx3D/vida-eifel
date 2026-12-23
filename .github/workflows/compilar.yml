@@ -10,6 +10,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
+    timeout-minutes: 15
     permissions:
       contents: write   # publicar la release al etiquetar una versión
     steps:
@@ -19,16 +20,43 @@ jobs:
           python-version: "3.13"
       - run: python -m unittest discover -s tests -v
       - run: pip install pyinstaller==6.16.0
-      - run: python -m PyInstaller --noconfirm --name VidaEifel --collect-data vida_eifel lanzar.py
-      - run: dist/VidaEifel/VidaEifel.exe --version
+      - run: python -m PyInstaller --noconfirm --onefile --windowed --name VidaEifel-Instalador --collect-data vida_eifel lanzar.py
+      - name: Instalar, usar y desinstalar de verdad
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exe = Resolve-Path dist/VidaEifel-Instalador.exe
+          $env:VIDA_EIFEL_ACE = "$env:RUNNER_TEMP\ACE"
+          $datos = "$env:LOCALAPPDATA\VidaEifel"
+          $app = "$env:VIDA_EIFEL_ACE\mods\uiresources\ACEUIAppLoader\vidaeifel"
+          function Comprobar($si, $que) { if (-not $si) { Get-Content "$datos\registro.txt" -ErrorAction Ignore; throw "Falla: $que" }; "Bien: $que" }
+          function Ejecutar($orden) { $p = Start-Process $exe $orden -PassThru -Wait; $p.ExitCode }
+          Comprobar ((Ejecutar "--instalar") -ne 0) "sin carpeta del juego no instala"
+          New-Item -ItemType Directory $env:VIDA_EIFEL_ACE | Out-Null
+          # Start-Process -Wait espera también a los hijos: se espera solo al instalador.
+          $p = Start-Process $exe "--instalar" -PassThru; $null = $p.Handle; $p.WaitForExit(120000) | Out-Null
+          Comprobar ($p.ExitCode -eq 0) "instala"
+          Comprobar ((Get-Item "$env:VIDA_EIFEL_ACE\mods\ACEUIAppLoader.kspkg").Length -gt 1MB) "descarga el cargador"
+          Comprobar (Test-Path "$app\vida.js") "copia la app"
+          Comprobar ((Get-Item "$env:VIDA_EIFEL_ACE\Video\ACEUIAppLoader-vidaeifel.settingspreset").Length -eq 0) "marcador vacío"
+          $run = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run").VidaEifel
+          Comprobar ($run -like "*--segundo-plano") "arranca con Windows"
+          for ($i = 0; $i -lt 40 -and -not (Test-Path "$app\hud.json"); $i++) { Start-Sleep 1 }
+          Comprobar (Test-Path "$app\hud.json") "el programa escribe para el juego"
+          Comprobar ((Get-Content "$app\estado.json" -Raw | ConvertFrom-Json).dinero -gt 0) "estado legible"
+          $p = Start-Process "$datos\app\VidaEifel.exe" "--desinstalar" -PassThru; $null = $p.Handle; $p.WaitForExit(60000) | Out-Null
+          Comprobar ($p.ExitCode -eq 0) "desinstala"
+          Start-Sleep 8
+          Comprobar (-not (Test-Path $app)) "quita la app"
+          Comprobar (-not (Test-Path "$env:VIDA_EIFEL_ACE\mods\ACEUIAppLoader.kspkg")) "quita el cargador que puso"
+          Comprobar (-not (Test-Path "$datos\app")) "quita el programa"
+          Comprobar (Test-Path "$datos\carrera.json") "conserva la partida"
       - uses: actions/upload-artifact@v4
         with:
-          name: VidaEifel
-          path: dist/VidaEifel
+          name: VidaEifel-Instalador
+          path: dist/VidaEifel-Instalador.exe
       - if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          Compress-Archive dist/VidaEifel VidaEifel.zip
-          gh release create "${{ github.ref_name }}" VidaEifel.zip --generate-notes
+        run: gh release create "${{ github.ref_name }}" dist/VidaEifel-Instalador.exe --generate-notes

@@ -116,12 +116,13 @@ class Conversor:
         coche = _texto(g.car_model)
         # status: 2 = en vivo. Algunos modos lo dejan a 0: valen los datos que avanzan.
         vivo = bool(coche and self.fuente_pos and fresco and g.status in (0, 2))
+        # carDamage trae cuatro zonas y un quinto valor que las resume: no se cuenta dos veces.
         return Muestra(
             vivo=vivo, x=pos[horizontales[0]], z=pos[horizontales[1]], alt=pos[self.eje],
             kmh=abs(_finito(p.speedKmh)), g_lat=_finito(g.g_forces_x), g_lon=_finito(g.g_forces_y),
             volante=_finito(g.steering_percent), freno=_finito(p.brake),
             combustible=max(0.0, _finito(g.fuel_litros)),
-            dano=sum(max(0.0, _finito(d)) for d in p.carDamage), coche=coche,
+            dano=sum(max(0.0, _finito(d)) for d in p.carDamage[:4]), coche=coche,
             online=bool(s.is_online), hora=f"{g.hora % 24:02d}:{g.minuto % 60:02d}")
 
 
@@ -220,8 +221,66 @@ class FuenteSimulada:
         return Muestra(True, x, z, 0.0, self.v, 0.0, dv / 3.6 / dt / 9.81, 0.0, 1.0 if dv < 0 else 0.0,
                        self.comb, self.dano, self.coche, False, "12:00")
 
+    def seguir(self, motor):
+        """Conduce hacia lo que pida el motor, y para en los controles."""
+        c = motor.control
+        self.objetivo = (c["p"]["x"], c["p"]["z"]) if c else motor.guia and tuple(motor.guia["punto"][:2])
+
     def leer(self) -> Muestra:
         ahora = time.monotonic()
         dt = min(0.5, ahora - self._ult) if self._ult else 0.05
         self._ult = ahora
         return self.paso(max(dt, 1e-3))
+
+
+class FuenteEifel(FuenteSimulada):
+    """Coche virtual por las carreteras reales del mapa de serie."""
+
+    def __init__(self, coche="Mazda MX-5 NA", semilla=3, velocidad=75.0, desde="g_motor_milk"):
+        super().__init__(coche, semilla, velocidad)
+        from .mundo import eifel
+        self.mundo = eifel()
+        self.red = self.mundo.red
+        self.i = self.mundo.por_id[desde]["nudo"]
+        self.j = self.antes = next(iter(self.red.aristas[self.i]))
+        self.ruta, self._meta = [], None
+
+    def _siguiente(self):
+        if self.objetivo != self._meta:
+            self._meta = self.objetivo
+            fin = self.objetivo and self.red.cercano(*self.objetivo, radio=300)
+            self.ruta = self.red.ruta(self.i, fin)[1:] if fin is not None else []
+        if self.ruta:
+            return self.ruta.pop(0)
+        if self.objetivo:
+            return None                                     # ha llegado: espera
+        op = [n for n in self.red.aristas[self.i] if n != self.antes and not self.mundo.tipo[self.i, n]]
+        return self.r.choice(op or list(self.red.aristas[self.i]))
+
+    def paso(self, dt: float) -> Muestra:
+        a, b = self.red.nudos[self.i], self.red.nudos[self.j if self.j is not None else self.i]
+        largo = math.dist(a[:2], b[:2])
+        x, z = (a[0] + (b[0] - a[0]) * min(1, self.avance / largo), a[1] + (b[1] - a[1]) * min(1, self.avance / largo)) \
+            if largo else (a[0], a[1])
+        deseada = self.v_obj
+        if self.objetivo:
+            d = math.hypot(self.objetivo[0] - x, self.objetivo[1] - z)
+            if d < 90:
+                deseada = max(0.0, (d - 9) * 0.9)
+            if self.j is None:
+                deseada = 0.0
+        dv = max(-28 * dt, min(12 * dt, deseada - self.v))
+        self.v = 0.0 if self.j is None else self.v + dv
+        paso = self.v / 3.6 * dt
+        self.avance += paso
+        self.comb = max(0.0, self.comb - paso / 1000 * 0.08)
+        if self.j is None:
+            self.avance, self.j = 0.0, self._siguiente()
+        elif self.avance >= largo:
+            self.avance -= largo
+            self.antes, self.i = self.i, self.j
+            self.j = self._siguiente()
+            if self.j is None:
+                self.avance = 0.0
+        return Muestra(True, x, z, 0.0, self.v, 0.0, 0.0, 0.0, 1.0 if dv < 0 else 0.0,
+                       self.comb, self.dano, self.coche, False, "12:00")

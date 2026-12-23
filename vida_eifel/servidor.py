@@ -1,16 +1,22 @@
-"""Servidor web local: sirve la interfaz y una API JSON mínima."""
+"""Vista previa en el navegador: la misma app del juego, servida en local.
+
+Solo sirve para desarrollar y como reserva si una actualización del juego rompe el cargador.
+También es la puerta por la que una instalación nueva pide a la anterior que se cierre.
+"""
 import ipaddress
 import json
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import urlsplit
 
-from .motor import Aviso
+from .mundo import ARCHIVO
+from .puente import ejecutar
 
-WEB = Path(__file__).parent / "web"
-TIPOS = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml"}
-ESTATICOS = {"/" + f.name: f for f in WEB.iterdir() if f.suffix in TIPOS}
-ESTATICOS["/"] = WEB / "index.html"
+JUEGO = Path(__file__).parent / "juego"
+TIPOS = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json"}
+ESTATICOS = {"/" + f.name: f for f in JUEGO.iterdir() if f.suffix in TIPOS}
+ESTATICOS.update({"/": JUEGO / "previa.html", "/mapa.json": ARCHIVO})
 
 
 def host_valido(host: str) -> bool:
@@ -25,7 +31,13 @@ def host_valido(host: str) -> bool:
         return False
 
 
-def crear(motor, direccion="127.0.0.1", puerto=8723) -> ThreadingHTTPServer:
+class Servidor(ThreadingHTTPServer):
+    daemon_threads = True
+    # En Windows, reutilizar la dirección dejaría abrir dos copias en el mismo puerto.
+    allow_reuse_address = sys.platform != "win32"
+
+
+def crear(motor, puerto=8723, al_salir=lambda: None) -> Servidor:
     class Manejador(BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass
@@ -44,16 +56,12 @@ def crear(motor, direccion="127.0.0.1", puerto=8723) -> ThreadingHTTPServer:
         def do_GET(self):
             if not host_valido(self.headers.get("Host", "")):
                 return self._json({"error": "Host no permitido"}, 403)
-            u = urlsplit(self.path)
-            if u.path == "/api/estado":
+            ruta = urlsplit(self.path).path
+            if ruta == "/hud.json":
+                return self._json(dict(motor.hud(), v=motor.cambios))
+            if ruta == "/estado.json":
                 return self._json(motor.vista())
-            if u.path == "/api/mapa":
-                try:
-                    desde = int(parse_qs(u.query).get("desde", ["0"])[0])
-                except ValueError:
-                    desde = 0
-                return self._json(motor.mapa(desde))
-            f = ESTATICOS.get(u.path)
+            f = ESTATICOS.get(ruta)
             if f is None:
                 return self._json({"error": "No existe"}, 404)
             self._enviar(200, f.read_bytes(), TIPOS[f.suffix])
@@ -65,13 +73,13 @@ def crear(motor, direccion="127.0.0.1", puerto=8723) -> ThreadingHTTPServer:
             try:
                 largo = min(int(self.headers.get("Content-Length", 0)), 10_000)
                 datos = json.loads(self.rfile.read(largo) or b"{}")
-                motor.accion(self.path.removeprefix("/api/"), datos)
-            except Aviso as e:
-                return self._json({"error": str(e)}, 409)
-            except (ValueError, TypeError, AttributeError):
+            except ValueError:
                 return self._json({"error": "Petición incorrecta"}, 400)
-            self._json({"ok": True})
+            accion = self.path.removeprefix("/api/")
+            if accion == "salir":
+                self._json({"ok": True})
+                return al_salir()
+            error = ejecutar(motor, accion, datos)
+            self._json({"error": error}, 409 if error else 200)
 
-    s = ThreadingHTTPServer((direccion, puerto), Manejador)
-    s.daemon_threads = True
-    return s
+    return Servidor(("127.0.0.1", puerto), Manejador)

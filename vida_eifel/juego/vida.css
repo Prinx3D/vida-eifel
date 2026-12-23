@@ -1,0 +1,69 @@
+/* Gameface: solo flexbox, sin gap. Colores del propio juego para que no desentone. */
+.ve-pantalla, .ve-avisos, .ve-hud, .ve-entrada { font-family: var(--font-family-main), 'rajdhani', sans-serif; font-weight: 500; color: #ffffff; }
+.ve-entrada { position: absolute; left: 2rem; bottom: 6rem; width: 18rem; display: flex; z-index: 900; }
+
+.ve-pantalla { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2000; display: none; flex-direction: column; background-color: #151717; pointer-events: auto; }
+.ve-cabecera { display: flex; flex-direction: row; align-items: center; padding: 1.2rem 3rem; background-color: #0e1010; border-bottom: 0.2rem solid #bd0000; }
+.ve-marca { font-size: 2rem; font-weight: 700; letter-spacing: 0.1rem; flex-grow: 1; }
+.ve-cab-dato { font-size: 1.2rem; color: #b4bebe; margin-right: 2rem; }
+.ve-cab-dinero { font-size: 1.7rem; font-weight: 700; margin-right: 2rem; }
+.ve-pestanas { display: flex; flex-direction: row; padding: 0 3rem; background-color: #0e1010; }
+.ve-pestana { padding: 0.9rem 1.4rem; font-size: 1.2rem; font-weight: 600; color: #b4bebe; cursor: pointer; border-bottom: 0.25rem solid #0e1010; }
+.ve-pestana:hover { color: #ffffff; background-color: #232626; }
+.ve-pestana.ve-activo { color: #ffffff; border-bottom: 0.25rem solid #bd0000; }
+.ve-cuerpo { display: flex; flex-direction: column; flex-grow: 1; padding: 1.4rem 3rem; }
+
+.ve-titulo { font-size: 1.5rem; font-weight: 700; margin-top: 0.4rem; margin-bottom: 0.6rem; }
+.ve-nota { font-size: 1.1rem; line-height: 1.5rem; color: #b4bebe; margin-bottom: 0.7rem; }
+.ve-fila { display: flex; flex-direction: row; align-items: center; padding: 0.7rem 1.2rem; margin-bottom: 0.5rem; background-color: #232626; }
+.ve-fila-texto { display: flex; flex-direction: column; flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.ve-fila-titulo { font-size: 1.3rem; font-weight: 700; }
+.ve-fila-linea { font-size: 1.1rem; line-height: 1.5rem; color: #b4bebe; }
+.ve-fila-dcha { display: flex; flex-direction: row; align-items: center; flex-shrink: 0; }
+.ve-eur { font-size: 1.4rem; font-weight: 700; margin-right: 1rem; }
+.ve-boton { display: flex; align-items: center; justify-content: center; padding: 0.5rem 1.2rem; margin-right: 0.6rem; font-size: 1.1rem; font-weight: 600; background-color: #3a3f3f; color: #ffffff; cursor: pointer; align-self: flex-start; white-space: nowrap; }
+.ve-boton:hover, .ve-boton:focus { background-color: #5a6161; }
+.ve-boton.ve-si { background-color: #bd0000; }
+.ve-boton.ve-si:hover, .ve-boton.ve-si:focus { background-color: #dd1a1a; }
+.ve-boton.ve-no { background-color: #1c1e1f; color: #6f7777; cursor: default; }
+.ve-boton.ve-activo { background-color: #ffffff; color: #151717; }
+.ve-fila-dcha .ve-boton { align-self: center; margin-right: 0; margin-left: 0.6rem; }
+.ve-sub, .ve-linea { display: flex; flex-direction: row; align-items: center; margin-bottom: 0.8rem; }
+.ve-linea .ve-boton, .ve-sub .ve-boton { align-self: center; }
+.ve-linea .ve-nota { margin-bottom: 0; margin-left: 1rem; }
+.ve-paginas { display: flex; flex-direction: row; align-items: center; margin-top: 0.4rem; }
+.ve-paginas .ve-boton { align-self: center; }
+.ve-pagina { font-size: 1.1rem; color: #b4bebe; margin: 0 1.2rem 0 0.6rem; }
+.ve-tarea { display: flex; flex-direction: column; padding: 1.4rem; background-color: #232626; }
+.ve-tarea .ve-boton { margin-top: 1rem; }
+.ve-grande { font-size: 2rem; font-weight: 700; margin-bottom: 0.4rem; }
+.ve-barra { display: flex; height: 0.5rem; background-color: #0e1010; margin-top: 0.6rem; }
+.ve-barra-i { height: 100%; background-color: #5fd98f; }
+.ve-barra-i.ve-mal { background-color: #ff5a4a; }
+.ve-medalla { font-size: 1.1rem; font-weight: 600; color: #b4bebe; }
+.ve-m1 { color: #d9935a; } .ve-m2 { color: #d5dcdc; } .ve-m3 { color: #ffdb4a; }
+.ve-columnas { display: flex; flex-direction: row; }
+.ve-columna { display: flex; flex-direction: column; width: 48%; margin-right: 2%; }
+.ve-dato { display: flex; flex-direction: row; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #3a3f3f; font-size: 1.1rem; }
+.ve-dato-n { font-size: 1.1rem; color: #b4bebe; margin-right: 1rem; }
+.ve-mapa { width: 100%; height: 56vh; }
+
+.ve-avisos { position: absolute; right: 3rem; bottom: 2rem; width: 30rem; display: flex; flex-direction: column; z-index: 3000; pointer-events: none; }
+.ve-avisos-hud { right: auto; left: 50%; margin-left: -15rem; top: 9rem; bottom: auto; }
+.ve-aviso { padding: 0.8rem 1.2rem; margin-bottom: 0.5rem; font-size: 1.2rem; line-height: 1.5rem; background-color: #232626; border-left: 0.3rem solid #b4bebe; }
+.ve-aviso-bien { border-left: 0.3rem solid #5fd98f; }
+.ve-aviso-mal { border-left: 0.3rem solid #ff5a4a; }
+
+.ve-hud { position: absolute; left: 2rem; top: 14rem; width: 27rem; display: flex; flex-direction: column; padding: 0.9rem 1rem; background-color: rgba(14, 16, 16, 0.86); border-left: 0.25rem solid #bd0000; pointer-events: auto; }
+.ve-h-arriba { display: flex; flex-direction: row; align-items: center; }
+.ve-limite { display: flex; align-items: center; justify-content: center; width: 3.6rem; height: 3.6rem; margin-right: 0.9rem; flex-shrink: 0; border: 0.4rem solid #d40000; border-radius: 1.8rem; background-color: #ffffff; color: #111111; font-size: 1.4rem; font-weight: 700; box-sizing: border-box; }
+.ve-limite.ve-exceso { background-color: #d40000; color: #ffffff; }
+.ve-h-textos { display: flex; flex-direction: column; flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.ve-h-titulo { font-size: 1.35rem; font-weight: 700; }
+.ve-h-linea { font-size: 1.05rem; line-height: 1.4rem; color: #d5dcdc; }
+.ve-h-guia { display: flex; flex-direction: column; align-items: center; width: 5rem; flex-shrink: 0; }
+.ve-flecha { display: flex; width: 2.6rem; height: 2.6rem; align-items: center; justify-content: center; }
+.ve-flecha-p { width: 0; height: 0; border-left: 0.9rem solid transparent; border-right: 0.9rem solid transparent; border-bottom: 2.2rem solid #ffdb4a; }
+.ve-h-resto { font-size: 1.1rem; font-weight: 700; }
+.ve-h-pie { font-size: 0.95rem; color: #b4bebe; margin-top: 0.5rem; }
+.ve-h-mal { color: #ff7a5c; }

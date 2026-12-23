@@ -7,9 +7,10 @@ import traceback
 import webbrowser
 from pathlib import Path
 
-from . import __version__, servidor
+from . import __version__, instalador, servidor
 from .motor import Motor
-from .telemetria import FuenteJuego, FuenteSimulada
+from .puente import Puente, carpeta_app
+from .telemetria import FuenteEifel, FuenteJuego
 
 PUERTO = 8723
 
@@ -25,11 +26,8 @@ def bucle(motor, fuente, parar: threading.Event):
     while not parar.is_set():
         ahora = time.monotonic()
         try:
-            if fuente.nombre == "simulador" and motor.activo:
-                a = motor.activo
-                fuente.objetivo = motor.red.nudos[motor._objetivo()][:2] if a else None
-            elif fuente.nombre == "simulador":
-                fuente.objetivo = None
+            if fuente.nombre == "simulador":
+                fuente.seguir(motor)
             motor.tick(fuente.leer(), ahora - ultimo)
         except Exception:       # un dato raro del juego no debe matar la carrera
             texto = traceback.format_exc()
@@ -37,44 +35,66 @@ def bucle(motor, fuente, parar: threading.Event):
                 fallo = texto
                 print(texto, file=sys.stderr)
         ultimo = ahora
-        parar.wait(0.05)
+        parar.wait(0.05 if fuente.conectada else 0.5)
 
 
 def main():
-    ap = argparse.ArgumentParser(prog="vida-eifel", description="Modo carrera para AC EVO free roam")
+    ap = argparse.ArgumentParser(prog="vida-eifel", description="Modo carrera para Assetto Corsa EVO")
+    ap.add_argument("--instalar", action="store_true", help="instala sin preguntar")
+    ap.add_argument("--desinstalar", action="store_true", help="quita todo menos la partida")
+    ap.add_argument("--segundo-plano", action="store_true", help="solo el programa, sin abrir nada (así arranca con Windows)")
     ap.add_argument("--simular", action="store_true", help="usa un coche virtual (partida aparte)")
     ap.add_argument("--diagnostico", type=int, metavar="SEG", help="graba telemetría cruda y termina")
-    ap.add_argument("--red-local", action="store_true", help="permite abrir la web desde el móvil (misma wifi)")
-    ap.add_argument("--sin-panel", action="store_true", help="no muestra el panel sobre el juego")
-    ap.add_argument("--sin-navegador", action="store_true")
     ap.add_argument("--puerto", type=int, default=PUERTO)
     ap.add_argument("--datos", type=Path, default=None, help="carpeta de la partida")
     ap.add_argument("--version", action="version", version=__version__)
     o = ap.parse_args()
-    datos = o.datos or carpeta_datos()
+    datos = (o.datos or carpeta_datos()).resolve()
+    if sys.stdout is None or sys.stderr is None:    # ejecutable sin consola
+        datos.mkdir(parents=True, exist_ok=True)
+        sys.stdout = sys.stderr = open(datos / "registro.txt", "w", encoding="utf-8", buffering=1)
 
+    if o.instalar or o.desinstalar:
+        try:
+            print((instalador.instalar if o.instalar else instalador.desinstalar)(datos, o.puerto))
+        except instalador.Fallo as e:
+            print(e, file=sys.stderr)
+            sys.exit(1)
+        return
     if o.diagnostico:
         from .diagnostico import grabar
         return grabar(datos / time.strftime("diagnostico-%Y%m%d-%H%M%S.csv"), o.diagnostico)
+    if getattr(sys, "frozen", False) and not (o.segundo_plano or o.simular):
+        return instalador.dialogo(datos, o.puerto)
 
-    motor = Motor(datos / "simulador" if o.simular else datos)
-    fuente = FuenteSimulada() if o.simular else FuenteJuego()
-    try:
-        srv = servidor.crear(motor, "0.0.0.0" if o.red_local else "127.0.0.1", o.puerto)
-    except OSError:
-        sys.exit(f"El puerto {o.puerto} está ocupado. ¿Ya está abierto Vida Eifel? Prueba con --puerto.")
+    def grabar_diagnostico():
+        from .diagnostico import grabar
+        destino = datos / time.strftime("diagnostico-%Y%m%d-%H%M%S.csv")
+        threading.Thread(target=grabar, args=(destino, 180), daemon=True).start()
+        return destino
+
     parar = threading.Event()
+    motor = Motor(datos / "simulador" if o.simular else datos)
+    fuente = FuenteEifel() if o.simular else FuenteJuego()
+    if not o.simular:
+        motor.al_diagnosticar = grabar_diagnostico
+    try:
+        srv = servidor.crear(motor, o.puerto, parar.set)
+    except OSError:
+        print(f"El puerto {o.puerto} está ocupado: Vida Eifel ya está en marcha.", file=sys.stderr)
+        sys.exit(1)
     hilo = threading.Thread(target=bucle, args=(motor, fuente, parar), daemon=True)
     hilo.start()
     threading.Thread(target=srv.serve_forever, daemon=True).start()
+    ace = instalador.carpeta_ace()
+    if carpeta_app(ace).exists():
+        puente = Puente(motor, ace, lambda: fuente.conectada)
+        threading.Thread(target=puente.bucle, args=(parar,), daemon=True).start()
     url = f"http://localhost:{o.puerto}/"
-    print(f"Vida Eifel {__version__} en {url}\nPartida: {motor.carpeta}\nCierra esta ventana o pulsa Ctrl+C para salir.")
-    if not o.sin_navegador:
+    print(f"Vida Eifel {__version__}. Vista previa en {url}\nPartida: {motor.carpeta}")
+    if not o.segundo_plano:
         webbrowser.open(url)
     try:
-        if sys.platform == "win32" and not o.sin_panel:
-            from .panel import abrir
-            abrir(motor, parar.set)
         while not parar.wait(0.5):
             pass
     except KeyboardInterrupt:

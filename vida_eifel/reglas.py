@@ -1,6 +1,7 @@
 """Números del juego. Aquí se ajusta el equilibrio sin tocar la lógica."""
 
-DINERO_INICIAL = 4000
+DINERO_INICIAL = 5000
+PAGO = 1.4                  # sube o baja de golpe lo que pagan todos los encargos
 PRECIO_LITRO = 1.95
 EXPLORAR_EUR_KM = 40
 EXPLORAR_XP_KM = 12
@@ -60,6 +61,8 @@ PREMIO_PRUEBA = (400, 800, 1600)    # por medalla, multiplicado por el nivel del
 PREMIO_RADAR = (250, 500, 1000)
 PREMIO_CRONO = (1.0, 1.5, 2.2)      # multiplicador del pago según medalla
 
+RUEDAS_CRONO = ("deportivo", "semislick")
+
 # g: G a partir de la cual el cliente o la carga sufren. prisa: multiplica el tiempo límite.
 ENCARGOS = {
     "reparto": {"nombre": "Reparto", "carnet": 0, "base": 120, "km": 45, "g": 0.75, "prisa": 1.6, "xp": 40,
@@ -74,8 +77,48 @@ ENCARGOS = {
               "textos": ["Llega tarde a su tanda", "Pierde el tren", "Mecánico al que esperan en boxes"]},
     "adrenalina": {"nombre": "Copiloto valiente", "carnet": 2, "base": 260, "km": 95, "g": 0.6, "prisa": 1.4, "xp": 80,
                    "textos": ["Quiere gritar en las curvas", "Regalo de cumpleaños sorpresa"]},
-    "crono": {"nombre": "Contrarreloj", "carnet": 2, "base": 350, "km": 110, "g": None, "prisa": 2.0, "xp": 110,
+    "crono": {"nombre": "Contrarreloj", "carnet": 2, "base": 350, "km": 110, "g": None, "prisa": 2.0, "xp": 110, "ruedas": RUEDAS_CRONO,
               "textos": ["Tramo cronometrado", "Reto del club local"]},
     "vip": {"nombre": "Chófer VIP", "carnet": 3, "base": 900, "km": 230, "g": 0.35, "prisa": 1.6, "xp": 150,
             "precio_min": 70_000, "textos": ["Jefe de equipo camino del hotel", "Inversora con poca paciencia"]},
 }
+
+# ---- Ruedas. vida: km a ritmo tranquilo. confort: cuánto notan los clientes una brusquedad.
+# tierra: multiplica el desgaste fuera del asfalto; asfalto: lo mismo sobre él.
+NEUMATICOS = {
+    "economico": {"nombre": "Económico", "precio": 180, "vida": 150, "confort": 1.0, "tierra": 2.2, "asfalto": 1.0,
+                  "texto": "Barato y duradero."},
+    "turismo": {"nombre": "Turismo", "precio": 360, "vida": 110, "confort": 0.8, "tierra": 2.2, "asfalto": 1.0,
+                "texto": "Los pasajeros notan un 20 % menos las brusquedades."},
+    "deportivo": {"nombre": "Deportivo", "precio": 720, "vida": 75, "confort": 1.0, "tierra": 2.5, "asfalto": 1.0,
+                  "texto": "Da acceso a las contrarreloj."},
+    "semislick": {"nombre": "Semislick", "precio": 1300, "vida": 40, "confort": 1.3, "tierra": 3.0, "asfalto": 1.0,
+                  "texto": "Contrarreloj con un 20 % más de premio. Dura muy poco."},
+    "mixto": {"nombre": "Mixto de rally", "precio": 640, "vida": 90, "confort": 1.1, "tierra": 0.6, "asfalto": 1.3,
+              "texto": "Obligatorio en los rallys. Aguanta la tierra."},
+}
+PREMIO_SEMISLICK = 1.2
+USO_ILEGAL = 80             # % de desgaste que ya multa la policía
+USO_MAXIMO = 100            # a partir de aquí el coche no trabaja
+
+# ---- Daños y servicios
+DANO_MULTA = 120            # daño pendiente que la policía considera peligroso
+GRUA_BASE, GRUA_KM, GRUA_RECARGO = 150, 30, 1.25
+
+# ---- Tráfico. Tramos de exceso (km/h sobre el límite) y euros.
+MARGEN_RADAR = 6
+MULTAS = ((10, 40), (20, 90), (30, 200), (40, 350), (60, 600), (1000, 1000))
+MULTA_CONTROL = 450
+MULTA_RUEDAS, MULTA_DANOS = 180, 220
+EMBARGO_KM, EMBARGO_RECARGO = 40, 1.5
+PATRULLAS = 6
+PATRULLAS_S = 600           # cada cuánto cambian de sitio, conduciendo
+PROB_CONTROL = 0.5          # el resto son radares móviles, que no avisan
+
+# ---- Rally
+RALLY_KMH = 60              # ritmo de referencia; luego se adapta al jugador
+RALLY_PUESTOS = (1.8, 1.3, 1.0, 0.6, 0.4, 0.25)
+RALLY_BASE, RALLY_KM, RALLY_XP = 350, 260, 130
+RALLY_RECONOCER_KM = 70
+RALLY_GOLPE_S = 5
+RIVALES = ("Krüger", "Nyström", "Baptiste", "Fontana", "Okafor", "Lindqvist", "Saarinen", "Weber")

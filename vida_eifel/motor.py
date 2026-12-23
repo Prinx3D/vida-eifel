@@ -9,15 +9,16 @@ from pathlib import Path
 
 from . import reglas as R
 from .carreteras import Red, escribir_json, leer_json
+from .aviso import Aviso
 from .coches import CATALOGO, POR_NOMBRE, PRECIO_DESCONOCIDO, identificar
+from .mundo import eifel
+from .rally import Rally
+from .taller import Taller, ruedas_nuevas
 from .telemetria import Muestra
+from .trafico import Trafico
 
 G_SUAVIZADO = 0.25      # s
 RADIO_PARADA = 25.0
-
-
-class Aviso(Exception):
-    """Acción no permitida; el mensaje se enseña al jugador."""
 
 
 def medalla(valor, marcas, menor) -> int:
@@ -29,10 +30,12 @@ def estado_nuevo() -> dict:
     return {"v": 1, "dinero": R.DINERO_INICIAL, "xp": 0, "carnet": 0, "pruebas": {}, "garaje": {},
             "vistos": [], "precios": {}, "radares": [], "prox_radar_km": 3.0, "dificultad": "normal",
             "espejo": 0.0, "espejo_manual": 0, "historial": [],
+            "mapa": {"ok": False, "fallo": False, "bien": 0, "total": 0}, "libre": 0,
+            "multas": [], "rally": {}, "tramos": [], "ritmo": 1.0,
             "stats": {"km": 0.0, "encargos": 0, "fallidos": 0, "ganado": 0, "vmax": 0.0}}
 
 
-class Motor:
+class Motor(Trafico, Taller, Rally):
     def __init__(self, carpeta: Path | None = None, semilla=None):
         self.carpeta = Path(carpeta) if carpeta else None
         self.r = random.Random(semilla)
@@ -43,8 +46,18 @@ class Motor:
             guardado = leer_json(self.carpeta / "carrera.json")
             if guardado:
                 self.e.update(guardado)
+            for c in self.e["garaje"].values():
+                c.setdefault("ruedas", ruedas_nuevas())     # partidas de la 0.1
             self.red = Red.cargar(self.carpeta / "carreteras.json")
+        self.mundo = eifel()
         self.m = Muestra()
+        self.u: Muestra | None = None   # última muestra conduciendo: sirve también en pausa
+        self.guia: dict | None = None
+        self.cambios = 0
+        self.al_diagnosticar = None     # lo pone el programa: graba telemetría cruda
+        self._m_mapa = 0.0
+        self._iniciar_trafico()
+        self._iniciar_rally()
         self.previa: Muestra | None = None
         self.coche = ""
         self.g = 0.0
@@ -88,17 +101,6 @@ class Motor:
         tope = R.CARNETS[self.e["carnet"]]["tope"]
         return coche in self.e["garaje"] or tope is None or self.precio(coche) <= tope
 
-    def coste_reparacion(self, coche, dano) -> int:
-        if dano < 1:
-            return 0
-        p = self.precio(coche)
-        return round(max(40, min(p * 0.5, p * dano / 6000)))
-
-    def valor_venta(self, coche) -> int:
-        c = self.e["garaje"][coche]
-        base = c["pagado"] * max(0.35, 0.85 - c["km"] * 0.0001)
-        return max(0, round(base - self.coste_reparacion(coche, c["dano"])))
-
     # ------------------------------------------------------------ bucle
     def tick(self, m: Muestra, dt: float):
         with self.lock:
@@ -107,6 +109,7 @@ class Motor:
                 self.previa = None
                 self.red.cortar()
                 return
+            self.u = m
             dt = max(1e-3, min(dt, 0.5))
             self._reloj += dt
             coche = identificar(m.coche)
@@ -125,15 +128,24 @@ class Motor:
             self._orientar(m)
             dano = max(0.0, m.dano - p.dano)
             dano = dano if dano > 1.0 else 0.0
+            self._comprobar_mapa(m, avance)
             self._desgaste(p, m, avance, dano)
             nuevos = self.red.registrar(m.x, m.z, m.alt, m.kmh)
             if nuevos:
                 self._explorar(nuevos)
             self._radares(m)
+            self._trafico(m, dt)
+            self._seguir_guia(m)
+            if self.grabando:
+                self._grabar(m)
+            if self.rally:
+                self._tick_rally(m, dt, dano)
             if self.prueba:
                 self._tick_prueba(m, dt, avance, dano)
             if self.activo:
                 self._tick_encargo(m, dt, dano)
+            elif self.rally:
+                pass
             elif not self.ofertas and self._reloj - self._t_ofertas > 5:
                 self._generar_ofertas()
             if time.monotonic() - self._t_guardado > 30:
@@ -142,6 +154,9 @@ class Motor:
     def _cambio_coche(self, coche):
         if self.activo:
             self._fallar("Has cambiado de coche")
+        if self.rally:
+            self.avisar(f"{self.rally['nombre']}: retirado", "mal")
+            self._fin_rally()
         self.prueba = None
         self._franquicia()
         self.coche = coche
@@ -162,8 +177,32 @@ class Motor:
         self.rumbo = None
         self.ofertas = []
         self.prueba = None
+        self.control = self.grabando = None
+        self._t_patrullas = -1e9
         if self.activo:
             self._fallar("Te has teletransportado")
+        if self.rally and self.rally["fase"] != "ir":
+            self.avisar("Retirado: te has teletransportado", "mal")
+            self._fin_rally()
+
+    def _comprobar_mapa(self, m, avance):
+        """El mapa de serie solo se usa si el coche circula de verdad por sus carreteras."""
+        q = self.e["mapa"]
+        self._m_mapa += avance
+        if q["ok"] or self._m_mapa < 12:
+            return
+        self._m_mapa = 0.0
+        q["total"] += 1
+        q["bien"] += self.mundo.en_calzada(m.x, m.z)
+        if q["total"] >= 60 and q["bien"] / q["total"] > 0.55:
+            q.update(ok=True, fallo=False)
+            self.ofertas = []
+            self.avisar("Situado en el mapa: talleres, concesionarios, radares y rallys activos", "bien")
+        elif q["total"] >= 250:
+            # Un circuito no está en el mapa: se vuelve a contar, y mientras no se bloquea nada.
+            if not q["fallo"]:
+                self.avisar("El mapa no coincide con esta zona: de momento, servicios en cualquier sitio")
+            q.update(total=0, bien=0, fallo=True)
 
     def _orientar(self, m):
         """Rumbo por desplazamiento, y detección de si el mapa del juego está en espejo."""
@@ -192,6 +231,7 @@ class Motor:
     def _desgaste(self, p, m, avance, dano):
         s = self.e["stats"]
         s["km"] += avance / 1000
+        self._embargar()
         s["vmax"] = max(s["vmax"], round(m.kmh, 1))
         gasto = p.combustible - m.combustible
         if 0 < gasto < 1:
@@ -203,6 +243,7 @@ class Motor:
         if propio:
             propio["km"] += avance / 1000
             propio["dano"] += dano
+            self._gastar_ruedas(propio, m, avance)
         else:
             self._dano_alquiler += dano
             # Se factura al parar, para cobrar un accidente y no cada chapa que toca.
@@ -255,9 +296,9 @@ class Motor:
                 r["medalla"] = med
                 self.e["xp"] += 30 * med
                 self.cobrar(premio, "Reto de velocidad")
-                self.avisar(f"Radar a {m.kmh:.0f} km/h: {R.MEDALLAS[med - 1]} (+{premio} €)", "bien")
+                self.avisar(f"Reto a {m.kmh:.0f} km/h: {R.MEDALLAS[med - 1]} (+{premio} €)", "bien")
             elif med < 3:
-                self.avisar(f"Radar: {m.kmh:.0f} km/h. Siguiente medalla a {r['marcas'][med]}")
+                self.avisar(f"Reto: {m.kmh:.0f} km/h. Siguiente medalla a {r['marcas'][med]}")
 
     # ------------------------------------------------------------ encargos
     def _tiempo_estimado(self, ruta) -> float:
@@ -271,6 +312,8 @@ class Motor:
     def _generar_ofertas(self):
         self.ofertas = []
         self._t_ofertas = self._reloj
+        if self.e["mapa"]["ok"]:
+            return self._ofertas_mapa()
         if self.red.km < R.KM_PARA_ENCARGOS or not self.permitido(self.coche):
             return
         aqui = self.red.cercano(self.m.x, self.m.z, self.m.alt)
@@ -278,14 +321,11 @@ class Motor:
             return
         dist, _ = self.red.distancias(aqui, 6000)
         cerca = [i for i, d in dist.items() if 150 < d < 2500]
-        precio = self.precio(self.coche)
-        tipos = [t for t, d in R.ENCARGOS.items()
-                 if self.e["carnet"] >= d["carnet"] and precio >= d.get("precio_min", 0)]
+        tipos = self._tipos()
         if not cerca:
             return
         for _ in range(4):
             tipo = self.r.choice(tipos)
-            d = R.ENCARGOS[tipo]
             origen = self.r.choice(cerca)
             lejos, prev = self.red.distancias(origen, 9000)
             fines = [i for i, x in lejos.items() if x > min(1200, self.red.km * 350)]
@@ -296,58 +336,94 @@ class Motor:
             while ruta[-1] != origen:
                 ruta.append(prev[ruta[-1]])
             ruta.reverse()
-            km = self.red.longitud(ruta) / 1000
-            est = self._tiempo_estimado(ruta)
-            self._n_oferta += 1
-            o = {"id": self._n_oferta, "tipo": tipo, "nombre": d["nombre"], "texto": self.r.choice(d["textos"]),
-                 "origen": origen, "destino": fin, "km": round(km, 1), "a_recogida": round(dist[origen] / 1000, 1),
-                 "pago": round(self._multiplicador() * (d["base"] + d["km"] * km)),
-                 "limite": round(est * d["prisa"] + 20)}
-            if tipo == "crono":
-                o["marcas"] = [round(est * k, 1) for k in (1.3, 1.15, 1.03)]
-            self.ofertas.append(o)
+            self._ofertar(tipo, origen, fin, self.red.longitud(ruta) / 1000, dist[origen],
+                          self._tiempo_estimado(ruta), False)
+
+    def _tipos(self):
+        precio, propio = self.precio(self.coche), self.e["garaje"].get(self.coche)
+        return [t for t, d in R.ENCARGOS.items()
+                if self.e["carnet"] >= d["carnet"] and precio >= d.get("precio_min", 0)
+                and (not propio or "ruedas" not in d or propio["ruedas"]["tipo"] in d["ruedas"])]
+
+    def _ofertas_mapa(self):
+        """Encargos entre lugares con nombre, con tiempos que respetan los límites."""
+        if not self.permitido(self.coche):
+            return
+        red, sitios = self.mundo.red, self.mundo.sitios
+        aqui = red.cercano(self.m.x, self.m.z, radio=150)
+        if aqui is None:
+            return
+        dist, _ = red.distancias(aqui, 5000)
+        cerca = [s for s in sitios if 120 < dist.get(s["nudo"], 0)]
+        for tipo in [self.r.choice(self._tipos()) for _ in range(5)] if cerca else ():
+            gente = [s for s in cerca if s["tipo"] in ("hotel", "restaurante", "encuentro")]
+            a = self.r.choice(gente if gente and tipo in ("taxi", "prisa", "vip", "adrenalina") else cerca)
+            lejos, prev = red.distancias(a["nudo"], 14000)
+            fines = [s for s in sitios if lejos.get(s["nudo"], 0) > 1800]
+            if not fines:
+                continue
+            b = self.r.choice(fines)
+            ruta = [b["nudo"]]
+            while ruta[-1] != a["nudo"]:
+                ruta.append(prev[ruta[-1]])
+            ruta.reverse()
+            self._ofertar(tipo, a["nudo"], b["nudo"], self.mundo.metros(ruta) / 1000, dist[a["nudo"]],
+                          self.mundo.segundos(ruta), True, f"De {a['nombre']} a {b['nombre']}")
+
+    def _ofertar(self, tipo, origen, destino, km, hasta, est, base, lugares=""):
+        d = R.ENCARGOS[tipo]
+        self._n_oferta += 1
+        o = {"id": self._n_oferta, "tipo": tipo, "nombre": d["nombre"], "texto": self.r.choice(d["textos"]),
+             "origen": origen, "destino": destino, "km": round(km, 1), "a_recogida": round(hasta / 1000, 1),
+             "pago": round(self._multiplicador() * (d["base"] + d["km"] * km)),
+             "limite": round(est * d["prisa"] + 20), "base": base, "lugares": lugares}
+        if tipo == "crono":
+            o["marcas"] = [round(est * k, 1) for k in (1.3, 1.15, 1.03)]
+        self.ofertas.append(o)
 
     def _multiplicador(self):
         alq = 1.0 if self.coche in self.e["garaje"] else R.FACTOR_ALQUILER
-        return alq * R.DIFICULTAD[self.e["dificultad"]] * (1 + 0.02 * (self.nivel - 1))
+        return R.PAGO * alq * R.DIFICULTAD[self.e["dificultad"]] * (1 + 0.02 * (self.nivel - 1))
 
     def _objetivo(self):
         a = self.activo
         return a["origen"] if a["fase"] == "recogida" else a["destino"]
 
-    def _trazar(self):
-        aqui = self.red.cercano(self.m.x, self.m.z, self.m.alt, 80)
-        self._t_ruta = self._reloj
-        if aqui is not None:
-            self.activo["ruta"] = self.red.ruta(aqui, self._objetivo())
+    def _red_de(self, base) -> Red:
+        return self.mundo.red if base else self.red
+
+    def _punto_objetivo(self):
+        return self._red_de(self.activo["base"]).nudos[self._objetivo()]
 
     def _tick_encargo(self, m, dt, dano):
         a = self.activo
         d = R.ENCARGOS[a["tipo"]]
-        n = self.red.nudos[self._objetivo()]
+        n = self._punto_objetivo()
         dist = math.hypot(n[0] - m.x, n[1] - m.z)
         a["dist"] = dist
-        if self._reloj - self._t_ruta > 4 and self._fuera_de_ruta(m):
-            self._trazar()
         parado = dist < RADIO_PARADA and m.kmh < 5
         a["parado"] = a["parado"] + dt if parado else 0.0
         if a["fase"] == "recogida":
             if a["parado"] > 1:
                 a.update(fase="entrega", t=0.0, parado=0.0, armado=False)
-                self._trazar()
+                self._fijar_guia(nudo=a["destino"], base=a["base"])
                 self.avisar("¡Listo! El tiempo empieza al arrancar" if a["tipo"] == "crono" else "Recogido. ¡En marcha!")
             return
         if not a["armado"]:         # el reloj no corre hasta que el coche se mueve
             if m.kmh < 3:
                 return
             a["armado"] = True
+        if self.control and m.kmh < 30:
+            dt = 0.0                # la parada en un control no cuenta para el cliente
         a["t"] += dt
+        propio = self.e["garaje"].get(self.coche)
+        confort = R.NEUMATICOS[propio["ruedas"]["tipo"]]["confort"] if propio else 1.0
         if d["g"] is not None:
             exceso = self.g - d["g"]
             if a["tipo"] == "adrenalina":
                 a["sat"] += (4.0 if exceso > 0 else -0.35) * dt
             elif exceso > 0:
-                a["sat"] -= (6 + 40 * exceso) * dt
+                a["sat"] -= (6 + 40 * exceso) * dt * confort
         if dano:
             a["sat"] -= 8 + dano * 0.2
             a["golpes"] += 1
@@ -367,6 +443,9 @@ class Motor:
         if a["tipo"] == "crono":
             med = medalla(a["t"], a["marcas"], True)
             pago *= R.PREMIO_CRONO[med - 1] * a["sat"] / 100 if med else 0.25
+            propio = self.e["garaje"].get(self.coche)
+            if propio and propio["ruedas"]["tipo"] == "semislick":
+                pago *= R.PREMIO_SEMISLICK
             detalle = f"{a['t']:.1f} s, {R.MEDALLAS[med - 1] if med else 'sin medalla'}"
         else:
             pago *= 0.4 + 0.6 * a["sat"] / 100
@@ -381,43 +460,68 @@ class Motor:
         self.e["stats"]["encargos"] += 1
         self.cobrar(pago, f"{a['nombre']}: {a['texto']}")
         self.avisar(f"{a['nombre']} completado: +{pago:.0f} € ({detalle})", "bien")
-        self.activo = None
+        self.activo = self.guia = None
         self.ofertas = []
         self.guardar()
 
     def _fallar(self, motivo):
         self.avisar(f"{self.activo['nombre']} fallido: {motivo.lower()}", "mal")
         self.e["stats"]["fallidos"] += 1
-        self.activo = None
+        self.activo = self.guia = None
         self.ofertas = []
 
     # ------------------------------------------------------------ guiado
+    def _fijar_guia(self, punto=None, nudo=None, base=True):
+        """Guía hasta un nudo o hasta un punto suelto (con el último trecho en línea recta)."""
+        red = self._red_de(base)
+        if nudo is None:
+            nudo = red.cercano(*punto, radio=300)
+        self.guia = {"base": base, "nudo": nudo, "punto": list(punto or red.nudos[nudo][:2]), "ruta": []}
+        self._trazar()
+
+    def _trazar(self):
+        g, red = self.guia, self._red_de(self.guia["base"])
+        self._t_ruta = self._reloj
+        u = self.u or self.m
+        aqui = red.cercano(u.x, u.z, None if g["base"] else u.alt, 150)
+        g["ruta"] = [red.nudos[i][:2] for i in red.ruta(aqui, g["nudo"])] if None not in (aqui, g["nudo"]) else []
+
     def _indice_ruta(self, m):
-        ruta = self.activo.get("ruta") or []
+        ruta = self.guia["ruta"]
         if not ruta:
             return None, 1e9
-        i = min(range(len(ruta)), key=lambda k: math.dist(self.red.nudos[ruta[k]][:2], (m.x, m.z)))
-        return i, math.dist(self.red.nudos[ruta[i]][:2], (m.x, m.z))
+        i = min(range(len(ruta)), key=lambda k: math.dist(ruta[k], (m.x, m.z)))
+        return i, math.dist(ruta[i], (m.x, m.z))
 
-    def _fuera_de_ruta(self, m):
-        return self._indice_ruta(m)[1] > 60
+    def _seguir_guia(self, m):
+        g = self.guia
+        if not g or g["base"] is None or self._reloj - self._t_ruta < 4:
+            return
+        if self._indice_ruta(m)[1] > 60:
+            self._trazar()
+        if g.get("sitio") and math.dist(g["punto"], (m.x, m.z)) < 40:
+            self.avisar(f"Has llegado: {g['sitio']}", "bien")
+            self.guia = None
 
     def _guia(self):
         """Metros que faltan y ángulo en grados al punto ~90 m por delante (+ = derecha)."""
-        i, _ = self._indice_ruta(self.m)
-        n = self.red.nudos[self._objetivo()]
+        u, g = self.u or self.m, self.guia
+        i = self.rally["i"] if self.rally and g["base"] is None else self._indice_ruta(u)[0]
+        n = g["punto"]
         if i is None:
-            punto, resto = n, math.hypot(n[0] - self.m.x, n[1] - self.m.z)
+            punto, resto = n, math.hypot(n[0] - u.x, n[1] - u.z)
         else:
-            ruta = self.activo["ruta"][i:]
-            resto, k, suma = self.red.longitud(ruta), 0, 0.0
+            ruta = g["ruta"][i:]
+            resto, k, suma = sum(map(math.dist, ruta, ruta[1:])), 0, 0.0
             while k + 1 < len(ruta) and suma < 90:
-                suma += math.dist(self.red.nudos[ruta[k]][:2], self.red.nudos[ruta[k + 1]][:2])
+                suma += math.dist(ruta[k], ruta[k + 1])
                 k += 1
-            punto = self.red.nudos[ruta[k]]
+            punto = ruta[k]
+            if k + 1 >= len(ruta) and math.dist(punto, (u.x, u.z)) < 40:
+                punto = n
         ang = None
         if self.rumbo:
-            vx, vz = punto[0] - self.m.x, punto[1] - self.m.z
+            vx, vz = punto[0] - u.x, punto[1] - u.z
             hx, hz = self.rumbo
             ang = round(math.degrees(math.atan2(hx * vz - hz * vx, hx * vx + hz * vz)) * self.signo)
         return round(resto), ang
@@ -517,28 +621,44 @@ class Motor:
             raise Aviso("Acción desconocida")
         with self.lock:
             metodo(**datos)
+            self.cambios += 1
             self.guardar()
 
     def hacer_aceptar(self, id):
         if self.activo:
             raise Aviso("Ya tienes un encargo en marcha")
-        if self.prueba:
-            raise Aviso("Termina antes la prueba de carnet")
+        if self.prueba or self.rally:
+            raise Aviso("Termina antes lo que tienes en marcha")
         o = next((o for o in self.ofertas if o["id"] == id), None)
         if not o:
             raise Aviso("Ese encargo ya no está disponible")
-        propio = self.e["garaje"].get(self.coche)
-        if propio and propio["dano"] > R.DANO_MAXIMO_CLIENTE:
-            raise Aviso("Nadie se fía de un coche tan golpeado: pásate por el taller")
+        self._apto()
         self.activo = dict(o, fase="recogida", t=0.0, sat=50.0 if o["tipo"] == "adrenalina" else 100.0,
-                           golpes=0, parado=0.0, armado=False, ruta=[], dist=0.0)
-        self._trazar()
+                           golpes=0, parado=0.0, armado=False, dist=0.0)
+        self._fijar_guia(nudo=o["origen"], base=o["base"])
         self.avisar(f"Encargo aceptado: {o['texto']}")
 
     def hacer_abandonar(self):
         if self.activo:
             self._fallar("Lo has abandonado")
-        self.prueba = None
+        if self.rally:
+            self.avisar(f"{self.rally['nombre']}: retirado")
+            self._fin_rally()
+        self.prueba = self.guia = None
+
+    def hacer_ir(self, id=None, servicio=None):
+        """Guía hasta un lugar concreto o hasta el más cercano que ofrezca un servicio."""
+        if self.activo or self.rally:
+            raise Aviso("Termina antes lo que tienes en marcha")
+        if self.u is None:
+            raise Aviso("Entra en el free roam")
+        if not self.e["mapa"]["ok"]:
+            raise Aviso("Conduce un kilómetro para situarte en el mapa")
+        s = self.mundo.por_id.get(id) if id else self.mundo.mas_cerca(self.u.x, self.u.z, servicio)
+        if not s:
+            raise Aviso("Lugar desconocido")
+        self._fijar_guia(nudo=s["nudo"])
+        self.guia["sitio"] = s["nombre"]
 
     def hacer_renovar(self):
         if not self.activo:
@@ -548,50 +668,13 @@ class Motor:
         d = next((p for p in R.PRUEBAS if p["id"] == id), None)
         if not d:
             raise Aviso("Prueba desconocida")
-        if self.activo:
-            raise Aviso("Termina antes el encargo")
+        if self.activo or self.rally:
+            raise Aviso("Termina antes lo que tienes en marcha")
         if d["carnet"] > self.e["carnet"] + 1:
             raise Aviso("Aún no tienes acceso a este carnet")
-        if not self.m.vivo or self.m.online:
+        if self.u is None or self.m.online:
             raise Aviso("Entra en el free roam de un jugador para empezar la prueba")
         self.prueba = {"id": id, "t": 0.0, "valor": None, "guia": ""}
-
-    def hacer_comprar(self, coche):
-        if coche not in POR_NOMBRE and coche not in self.e["vistos"]:
-            raise Aviso("Coche desconocido")
-        if coche in self.e["garaje"]:
-            raise Aviso("Ya es tuyo")
-        if not self.permitido(coche):
-            raise Aviso("Necesitas un carnet superior")
-        precio = self.precio(coche)
-        if self.e["dinero"] < precio:
-            raise Aviso(f"Te faltan {precio - self.e['dinero']} €")
-        self.cobrar(-precio, f"Compra: {coche}")
-        self.e["garaje"][coche] = {"km": 0.0, "dano": 0.0, "pagado": precio}
-        self.avisar(f"¡{coche} es tuyo!", "bien")
-        if not self.activo:
-            self.ofertas = []
-
-    def hacer_vender(self, coche):
-        if coche not in self.e["garaje"]:
-            raise Aviso("No tienes ese coche")
-        if self.activo and coche == self.coche:
-            raise Aviso("Termina antes el encargo")
-        valor = self.valor_venta(coche)
-        del self.e["garaje"][coche]
-        self.cobrar(valor, f"Venta: {coche}")
-        self.avisar(f"{coche} vendido por {valor} €")
-        self.ofertas = []
-
-    def hacer_reparar(self, coche):
-        c = self.e["garaje"].get(coche)
-        if not c:
-            raise Aviso("No tienes ese coche")
-        coste = self.coste_reparacion(coche, c["dano"])
-        if coste > self.e["dinero"]:
-            raise Aviso(f"La reparación cuesta {coste} €")
-        self.cobrar(-coste, f"Taller: {coche}")
-        c["dano"] = 0.0
 
     def hacer_precio(self, coche, euros):
         """Para coches que no están en el catálogo (mods o novedades)."""
@@ -604,6 +687,11 @@ class Motor:
             raise Aviso("Dificultad desconocida")
         self.e["dificultad"] = valor
         self.ofertas = []
+
+    def hacer_diagnostico(self):
+        if not self.al_diagnosticar:
+            raise Aviso("Solo se puede grabar con el juego abierto")
+        self.avisar(f"Grabando 3 minutos en {self.al_diagnosticar()}. Conduce con normalidad")
 
     def hacer_espejo(self):
         self.e["espejo_manual"] ^= 1
@@ -622,10 +710,14 @@ class Motor:
             encargo = None
             if self.activo:
                 a = self.activo
+                encargo = {k: a.get(k) for k in ("nombre", "texto", "lugares", "tipo", "fase", "t", "limite", "sat",
+                                                 "pago", "marcas", "golpes")}
+            guia = None
+            if self.guia:
                 resto, ang = self._guia()
-                encargo = {k: a.get(k) for k in ("nombre", "texto", "tipo", "fase", "t", "limite", "sat", "pago",
-                                                 "marcas", "golpes", "ruta")}
-                encargo.update(resto=resto, angulo=ang, objetivo=self.red.nudos[self._objetivo()][:2])
+                guia = {"resto": resto, "angulo": ang, "punto": self.guia["punto"], "sitio": self.guia.get("sitio")}
+            aqui = self.sitio()
+            u = self.u or m
             prueba = None
             if self.prueba:
                 d = next(p for p in R.PRUEBAS if p["id"] == self.prueba["id"])
@@ -633,25 +725,82 @@ class Motor:
                           "valor": self.prueba["valor"], "guia": self.prueba["guia"]}
             nombres = [c["nombre"] for c in CATALOGO] + [v for v in e["vistos"] if v not in POR_NOMBRE]
             coches = [{"nombre": n, "precio": self.precio(n), "permitido": self.permitido(n),
-                       "catalogo": n in POR_NOMBRE} for n in sorted(nombres, key=self.precio)]
+                       "catalogo": n in POR_NOMBRE, "tienda": self.mundo.vende(n)["id"]} for n in sorted(nombres, key=self.precio)]
             garaje = [{"nombre": n, "km": round(c["km"], 1), "dano": round(c["dano"]),
+                       "ruedas": R.NEUMATICOS[c["ruedas"]["tipo"]]["nombre"], "uso": round(c["ruedas"]["uso"]),
+                       "precios": {t: self.precio_ruedas(n, t, (aqui or {}).get("ruedas") or 1) for t in R.NEUMATICOS},
                        "taller": self.coste_reparacion(n, c["dano"]), "venta": self.valor_venta(n)}
                       for n, c in e["garaje"].items()]
             return {
                 "vivo": m.vivo, "online": m.online, "coche": self.coche, "propio": self.coche in e["garaje"],
                 "permitido": bool(self.coche) and self.permitido(self.coche), "kmh": round(m.kmh),
-                "x": round(m.x, 1), "z": round(m.z, 1), "rumbo": self.rumbo, "signo": self.signo, "hora": m.hora,
+                "x": round(u.x, 1), "z": round(u.z, 1), "rumbo": self.rumbo, "signo": self.signo, "hora": m.hora,
                 "dinero": e["dinero"], "nivel": self.nivel, "xp": round(e["xp"]),
                 "xp_nivel": [100 * (self.nivel - 1) ** 2, 100 * self.nivel ** 2],
                 "carnet": e["carnet"], "carnets": R.CARNETS, "dificultad": e["dificultad"],
                 "km_red": round(self.red.km, 2), "km_min": R.KM_PARA_ENCARGOS,
-                "ofertas": [dict(o, punto=self.red.nudos[o["origen"]][:2]) for o in self.ofertas],
-                "encargo": encargo, "prueba": prueba,
+                "ofertas": [dict(o, punto=self._red_de(o["base"]).nudos[o["origen"]][:2]) for o in self.ofertas],
+                "encargo": encargo, "prueba": prueba, "guia": guia, "mapa": e["mapa"], "libre": e["libre"],
+                "aqui": aqui and {k: aqui.get(k) for k in ("id", "nombre", "tipo", "taller", "ruedas", "marcas")},
+                "neumaticos": R.NEUMATICOS, "grua": self.coste_grua(self.coche) if self.coche in e["garaje"] else None,
+                "multas": e["multas"], "rally": self._vista_rally(), "grabando": self.grabando and round(self.grabando["m"]),
                 "pruebas": [dict(p, logro=e["pruebas"].get(p["id"])) for p in R.PRUEBAS],
                 "radares": [dict(r, punto=self.red.nudos[r["nudo"]][:2]) for r in e["radares"]],
                 "coches": coches, "garaje": garaje, "stats": e["stats"], "historial": e["historial"],
                 "eventos": self.eventos,
             }
+
+    def hud(self) -> dict:
+        """Lo mínimo para pintar la conducción varias veces por segundo."""
+        with self.lock:
+            m, c = self.m, self.e["garaje"].get(self.coche)
+            v = {"vivo": m.vivo, "online": m.online, "dinero": self.e["dinero"], "kmh": round(m.kmh),
+                 "x": round(self.u.x) if self.u else 0, "z": round(self.u.z) if self.u else 0,
+                 "rumbo": self.rumbo and [round(k, 2) for k in self.rumbo], "signo": self.signo, "limite": self.limite if self.e["mapa"]["ok"] else 0, "radar": self.radar_cerca,
+                 "multas": sum(x["eur"] for x in self.e["multas"]), "eventos": self.eventos[-3:],
+                 "coche": {"dano": round(c["dano"]), "uso": round(c["ruedas"]["uso"]),
+                           "mal": c["dano"] > R.DANO_MULTA or c["ruedas"]["uso"] >= R.USO_ILEGAL} if c else None}
+            resto, ang = self._guia() if self.guia else (None, None)
+            v.update(resto=resto, angulo=ang, tarea=self._tarea())
+            s = self.sitio() if m.vivo else None
+            if s and (s.get("taller") or s.get("ruedas") or s.get("marcas")):
+                v["aqui"] = s["nombre"]
+            return v
+
+    def _tarea(self) -> dict | None:
+        """Qué está haciendo el jugador: título, líneas de texto y si hay que alarmarse."""
+        def t(titulo, *lineas, mal=False, barra=None):
+            return {"titulo": titulo, "lineas": [x for x in lineas if x], "mal": mal, "barra": barra}
+        if self.control:
+            c = self.control
+            return t("Control de policía", f"Para junto a la patrulla: {c['dist']} m" if not c["t"]
+                     else "Revisando el coche…", mal=True, barra=min(100, c["t"] * 25) if c["t"] else None)
+        if self.prueba:
+            d = next(p for p in R.PRUEBAS if p["id"] == self.prueba["id"])
+            x = self.prueba["valor"]
+            return t(d["titulo"], self.prueba["guia"], None if x is None else f"{x:.1f} {d['unidad']}",
+                     "Oro {2} · plata {1} · bronce {0}".format(*d["marcas"]))
+        if self.rally:
+            r = self.rally
+            if r["fase"] == "ir":
+                return t(r["nombre"], "Ve a la salida y para el coche")
+            if r["fuera"] > 1:
+                return t(r["nombre"], "Vuelve al tramo", mal=True)
+            return t(r["nombre"], "Reconocimiento" if r["reconocer"] else f"{r['t'] + r['pena']:.1f} s",
+                     f"+{r['pena']} s por golpes" if r["pena"] else None, barra=100 * r["i"] / (len(r["puntos"]) - 1))
+        if self.activo:
+            a = self.activo
+            if a["fase"] == "recogida":
+                return t(a["nombre"], a["texto"], "Ve a la recogida y para el coche")
+            falta = round(a["limite"] - a["t"])
+            reloj = f"{a['t']:.1f} s, oro {a['marcas'][2]}" if a.get("marcas") else \
+                f"{'-' if falta < 0 else ''}{abs(falta) // 60}:{abs(falta) % 60:02d}"
+            return t(a["nombre"], a["texto"], f"{reloj} · {a['pago']} €", mal=falta < 0 or a["sat"] < 40, barra=a["sat"])
+        if self.grabando:
+            return t("Grabando tramo", f"{self.grabando['m'] / 1000:.1f} km")
+        if self.guia and self.guia.get("sitio"):
+            return t(self.guia["sitio"])
+        return None
 
     def mapa(self, desde: int) -> dict:
         """Nudos nuevos desde un índice; las aristas de los nudos recientes van siempre."""

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Vida Eifel (vista previa)</title>
+<style>html { font-size: 12px; } body { margin: 0; height: 100vh; overflow: hidden; position: relative; background: #48584f; }
+.boton-juego { background: #232626; color: #fff; padding: 1rem 2rem; font: 600 1.3rem sans-serif; cursor: pointer; }</style>
+<link rel="stylesheet" href="/vida.css"></head>
+<body><div id="vidaeifel"></div>
+<script>
+// Doble mínimo del cargador: la misma vida.js funciona aquí y dentro del juego.
+(function () {
+    "use strict";
+    var pagina = (location.search.match(/pagina=([a-z]+)/) || [0, "hud"])[1] + ".html";
+    var boton = function (o) { var b = document.createElement("div"); b.className = "boton-juego"; b.textContent = o.label; b.onclick = o.onPress; return b; };
+    var hechas = {};
+    window.ACEUIAppLoader = {
+        page: pagina,
+        app: function () { return {
+            base: "/", log: function (t) { console.log(t); },
+            recall: function (k, d) { try { var v = JSON.parse(localStorage.getItem("ve." + k)); return v === null ? d : v; } catch (e) { return d; } },
+            remember: function (k, v) { localStorage.setItem("ve." + k, JSON.stringify(v)); },
+            panel: function () { return { stop: function () {} }; },
+            mount: function (attach) { attach(document.getElementById("vidaeifel")); } }; },
+        persist: { writeStore: function (k, v) {
+            v.peticiones.forEach(function (p) {
+                if (hechas[p.id]) { return; }
+                hechas[p.id] = 1;
+                fetch("/api/" + p.accion, { method: "POST", headers: { "X-Vida-Eifel": "1" }, body: JSON.stringify(p.datos) })
+                    .then(function (r) { return r.json(); }).then(function (r) { respuestas[p.id] = r.error || null; });
+            });
+            return true;
+        } },
+        pages: { button: boton, after: function (t, m, fn) {
+            var menu = document.createElement("div"), salir = document.createElement("div");
+            salir.id = "btnExit"; menu.appendChild(salir); document.body.appendChild(menu);
+            return fn(menu);
+        } },
+        keys: { is: function (e, n) { return e.code === n; }, bind: function (t, fn) {
+            var f = function (e) { if (e.code === t()) { fn(); } };
+            document.addEventListener("keydown", f);
+            return function () { document.removeEventListener("keydown", f); };
+        } }
+    };
+    var respuestas = {}, analizar = JSON.parse;
+    // En el juego las respuestas llegan dentro de hud.json; aquí se añaden al leerlo.
+    JSON.parse = function (t) { var d = analizar(t); if (d && d.tarea !== undefined) { d.t = Date.now(); d.respuestas = respuestas; } return d; };
+}());
+</script>
+<script src="/vida.js"></script></body></html>

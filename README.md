@@ -1,61 +1,69 @@
 # Vida Eifel
 
-Modo carrera no oficial para el free roam de **Assetto Corsa EVO** (0.10 o posterior): encargos, carnets,
-retos de velocidad, economía, garaje y averías que cuestan dinero.
+Modo carrera no oficial para el free roam de **Assetto Corsa EVO**, dentro del propio juego: trabaja, compra coches,
+cuídalos, respeta los radares y corre rallys por los caminos del Eifel.
 
-Es un programa aparte que **solo lee** la telemetría que publica el juego. No inyecta nada ni modifica archivos
-o memoria, y se pone en pausa en sesiones online.
+> **Estado: 0.2, sin probar todavía dentro del juego real.** Está probado con un simulador y con el código del cargador
+> de apps. Lo que hay que confirmar en la primera prueba está en [docs/DISENO.md](docs/DISENO.md).
 
-> **Estado: 0.1.0, sin probar aún contra el juego real.** La lógica está probada con un simulador. Falta confirmar
-> qué publica el juego en free roam: ver [primera prueba](#primera-prueba).
+## Instalar
 
-## Instalar (Windows)
+1. Abre Assetto Corsa EVO al menos una vez y ciérralo.
+2. Descarga `VidaEifel-Instalador.exe` de la última *release* y ábrelo. Windows avisará de que no conoce al autor:
+   **Más información → Ejecutar de todas formas**.
+3. Abre el juego como siempre.
 
-1. En GitHub, pestaña **Actions**, abre la última ejecución correcta y descarga **VidaEifel**.
-2. Descomprime y abre `VidaEifel.exe`. Windows puede avisar de que no está firmado.
-3. En el juego usa **ventana sin bordes**, para que el panel se vea encima, y entra en free roam de un jugador.
+No hay que abrir nada más. El programa que lleva la carrera arranca oculto con Windows y espera a que abras el juego.
+Se desinstala desde *Aplicaciones* de Windows; la partida se conserva en `%LOCALAPPDATA%\VidaEifel`.
 
-Con Python 3.10 o posterior también vale `python -m vida_eifel`. No tiene dependencias.
+## Dónde está en el juego
 
-## Primera prueba
+| Lugar | Qué aparece |
+| --- | --- |
+| Menú principal y menú de pausa | Botón **VIDA EIFEL** |
+| Conduciendo | Panel con límite de velocidad, tarea, flecha y radar cercano. Tecla **J** para abrir la carrera |
 
-```
-VidaEifel.exe --diagnostico 180
-```
-
-Conduce tres minutos: rectas, curvas a ambos lados, una frenada fuerte y un golpe suave. El CSV queda en
-`%LOCALAPPDATA%\VidaEifel` y sirve para confirmar posición, ejes, fuerzas G y daños.
+El panel se arrastra con el ratón. La tecla se cambia en *Carrera*.
 
 ## Cómo se juega
 
-- **Explora.** El mapa se dibuja con las carreteras que recorres, y cobras por cada kilómetro nuevo.
-  A los 2,5 km aparecen encargos, siempre sobre carreteras que ya conoces.
-- **Trabaja.** Reparto, carga frágil, taxi, taxi con prisa, copiloto valiente, contrarreloj y chófer VIP.
-  Cuentan el tiempo, las brusquedades y los golpes.
-- **Sácate los carnets.** B, A, Internacional y Pro, con tres pruebas cada uno. Abren trabajos y coches.
-- **Compra coches.** Con uno que no es tuyo trabajas de alquiler y cobras el 60 %. Con el tuyo cobras todo, pero
-  pagas las reparaciones y pierde valor con los kilómetros.
-- **Retos de velocidad.** Aparecen solos según exploras.
+- **Al empezar**, conduce un kilómetro por carretera: el mod comprueba que su mapa coincide con el del juego y activa
+  todo lo que depende del lugar.
+- **Encargos**: reparto, taxi, carga frágil, contrarreloj, chófer. Sin coche propio trabajas de alquiler y cobras el 60 %.
+- **Concesionarios**: cada marca se vende en un sitio del mapa. Hay que ir y parar para comprar o vender.
+- **Ruedas**: se gastan según los kilómetros, la conducción y el terreno. Cinco tipos, que se cambian en el taller.
+  Al 80 % de desgaste la policía multa; al 100 % el coche no trabaja.
+- **Daños**: se acumulan hasta que los reparas en un taller. Si no puedes llegar, la grúa cobra más.
+- **Radares y multas**: 20 radares fijos avisados en el panel y patrullas con radar que no avisan. Las multas sin pagar
+  impiden comprar coches y a los 40 km se embargan con recargo.
+- **Controles de policía**: cuando el panel lo pida, para junto a la patrulla. Miran ruedas, daños y multas. Las seis
+  patrullas cambian de sitio cada 10 minutos de conducción, más o menos.
+- **Rally**: 27 tramos de tierra. Primero se reconocen, después se corren contra cinco rivales por tiempo, con coche
+  propio y neumáticos mixtos. También puedes grabar tus propios tramos.
+- **Carnets**: doce pruebas que abren coches más caros.
 
-| Atajo | Acción |
-| --- | --- |
-| Ctrl+Alt+1…4 | Aceptar encargo |
-| Ctrl+Alt+0 | Buscar otros |
-| Ctrl+Alt+X | Abandonar |
-| Ctrl+Alt+H | Mostrar u ocultar el panel |
+Todo se pausa en las sesiones online.
 
-Opciones: `--simular` (coche virtual, sin el juego), `--red-local` (abre la web desde el móvil con
-`http://IP-del-PC:8723`; cualquiera en tu red podrá usarla), `--sin-panel`, `--datos CARPETA`.
+## Si algo no va
 
-## Más tráfico
-
-Vida Eifel no toca el tráfico. Para eso existe [AC-MAXTraffic](https://github.com/fonsecajr/AC-MAXTraffic)
-(MIT, de otro autor): sube de unos 20 coches a un máximo de 125. A diferencia de este proyecto, **modifica la
-memoria del juego**: úsalo solo en un jugador.
+- **No sale el botón**: el juego se ha actualizado y el cargador de apps aún no. Vuelve a abrir el instalador y acepta
+  actualizar el cargador.
+- **La flecha señala al revés**: *Carrera → Voltear mapa y flecha*.
+- **Los talleres no te reconocen**: *Carrera → Servicios* permite usarlos en cualquier sitio.
+- **Ayudar a ajustarlo**: *Carrera → Grabar diagnóstico* guarda un CSV de tres minutos junto a la partida.
 
 ## Desarrollo
 
-`python -m unittest discover -s tests`. Diseño y hoja de ruta en [docs/DISENO.md](docs/DISENO.md); el equilibrio
-económico está en `vida_eifel/reglas.py` y los precios en `vida_eifel/data/coches.json`.
+Python 3.10 o posterior, sin dependencias.
 
-Proyecto de aficionados, sin relación con Kunos Simulazioni, 505 Games ni las marcas citadas.
+```bash
+python -m vida_eifel --simular
+```
+
+```bash
+python -m unittest discover -s tests
+```
+
+`--simular` conduce solo por las carreteras del Eifel y abre en el navegador la misma pantalla que se ve en el juego.
+
+Ideas apuntadas: [docs/IDEAS.md](docs/IDEAS.md). Créditos y licencias: [docs/CREDITOS.md](docs/CREDITOS.md).

@@ -25,3 +25,10 @@
 
 - [Vita Corsa](https://vitacorsa.github.io) y [EVO CAREER](https://evo-career.com) se estudiaron como referencia de
   ideas a partir de sus webs públicas. No se ha copiado código, textos ni recursos.
+- [ACE UI App Loader](https://github.com/dreasgrech/ACEUIAppLoader), de dreasgrech, licencia MIT: muestra la app dentro
+  del juego. No se incluye aquí; el instalador lo descarga de su release oficial y comprueba su huella.
+- ace-daily-portal, licencia MIT: la idea de comunicar la interfaz del juego y un programa por medio de ficheros.
+- **Mapa** (`vida_eifel/data/eifel/`): datos de Evo-RP, licencia **GPL-3.0**, con geometría de
+  [OpenStreetMap](https://www.openstreetmap.org/copyright), © colaboradores de OpenStreetMap, licencia **ODbL**.
+  Detalles en `LICENCIA.md` de esa carpeta. Mientras el repositorio sea privado no obliga a nada más; para distribuir el
+  mod habría que publicarlo bajo GPL-3.0 o sustituir esos datos por otros propios.

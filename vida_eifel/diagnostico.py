@@ -8,7 +8,7 @@ from .telemetria import FuenteJuego
 COLUMNAS = ["t", "status", "sesion", "pista", "coche", "online", "paquete", "kmh", "volante", "g_x", "g_y", "g_z",
             "coches_activos", "jugador_id", "indice_id", "coord_x", "coord_y", "coord_z", "coord0_x", "coord0_y",
             "coord0_z", "rueda_x", "rueda_y", "rueda_z", "normal_x", "normal_y", "normal_z", "litros",
-            "dano_del", "dano_tras", "dano_izq", "dano_der", "dano_cen", "version"]
+            "dano_del", "dano_tras", "dano_izq", "dano_der", "dano_cen", "desgaste_0", "desgaste_1", "desgaste_2", "desgaste_3", "suciedad_0", "version"]
 
 
 def fila(p, g, s, t):
@@ -19,7 +19,7 @@ def fila(p, g, s, t):
     return [round(t, 2), g.status, s.session, txt(s.track), txt(g.car_model), int(s.is_online), p.packetId,
             round(p.speedKmh, 1), round(g.steering_percent, 3), g.g_forces_x, g.g_forces_y, g.g_forces_z,
             g.active_cars, int(any(yo)), idx, *pos, *g.car_coordinates[0], *p.tyreContactPoint[0],
-            *p.tyreContactNormal[0], g.fuel_litros, *p.carDamage, txt(s.ac_evo_version)]
+            *p.tyreContactNormal[0], g.fuel_litros, *p.carDamage, *p.tyreWear, p.tyreDirtyLevel[0], txt(s.ac_evo_version)]
 
 
 def grabar(destino: Path, segundos: int):

@@ -3,19 +3,21 @@ import math
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
 
+from vida_eifel import instalador, puente, servidor
 from vida_eifel import reglas as R
-from vida_eifel import servidor
+from vida_eifel.aviso import Aviso
 from vida_eifel.carreteras import Red
 from vida_eifel.coches import CATALOGO, identificar
 from vida_eifel.estructuras import Estatica, Fisica, Graficos
-from vida_eifel.motor import Aviso, Motor
-from vida_eifel.panel import lineas
-from vida_eifel.telemetria import Conversor, FuenteSimulada, Muestra
+from vida_eifel.motor import Motor
+from vida_eifel.mundo import eifel
+from vida_eifel.telemetria import Conversor, FuenteEifel, FuenteSimulada, Muestra
 
 DT = 0.1
 GOLF = "Volkswagen Golf 8 GTI"
@@ -143,7 +145,7 @@ class TestCarrera(unittest.TestCase):
             p.paso(80)
         fin = m.red.cercano(p.x, 0, 0)
         m.ofertas = [{"id": 9, "tipo": tipo, "nombre": "X", "texto": "x", "origen": fin, "destino": 0, "km": 1.0,
-                      "a_recogida": 0, "pago": 100, "limite": 60}]
+                      "a_recogida": 0, "pago": 100, "limite": 60, "base": False}]
         m.accion("aceptar", {"id": 9})
         for _ in range(40):
             p.paso(0)
@@ -183,10 +185,10 @@ class TestCarrera(unittest.TestCase):
 
     def test_guia_derecha_izquierda(self):
         m = Motor()
-        m.m = Muestra(True, 0, 0)
+        m.m = m.u = Muestra(True, 0, 0)
         m.rumbo = (0.0, -1.0)                       # hacia arriba del mapa
         m.red._nuevo(100, 0, 0)
-        m.activo = {"fase": "recogida", "origen": 0, "ruta": []}
+        m._fijar_guia(nudo=0, base=False)
         self.assertEqual(m._guia()[1], 90)
         m.hacer_espejo()
         self.assertEqual(m._guia()[1], -90)
@@ -206,7 +208,7 @@ class TestEconomia(unittest.TestCase):
         p = Pista(m, "Mazda MX-5 NA")
         with self.assertRaises(Aviso):
             m.accion("comprar", {"coche": "Mazda MX-5 NA"})
-        m.e["dinero"] = 20000
+        m.e.update(dinero=20000, libre=1)
         m.accion("comprar", {"coche": "Mazda MX-5 NA"})
         self.assertEqual(m.e["dinero"], 6000)
         p.paso(50)
@@ -299,6 +301,323 @@ class TestCarnets(unittest.TestCase):
             m.accion("prueba", {"id": "p1"})
 
 
+def situado(coche="Mazda MX-5 NA", desde="g_motor_milk", dinero=50000):
+    """Partida con el mapa ya reconocido y un coche virtual en sus carreteras."""
+    m, s = Motor(semilla=2), FuenteEifel(coche, desde=desde)
+    m.e["mapa"]["ok"] = True
+    m.e["dinero"] = dinero
+    m.r.random = lambda: 0.9
+    m.tick(s.paso(DT), DT)
+    return m, s
+
+
+def mover(m, s, hasta, minutos=40):
+    for _ in range(int(minutos * 60 / DT)):
+        s.seguir(m)
+        m.tick(s.paso(DT), DT)
+        m.hud()
+        if hasta():
+            return True
+    return False
+
+
+class TestMundo(unittest.TestCase):
+    def test_datos_coherentes(self):
+        w = eifel()
+        self.assertGreater(len(w.tramos), 15)
+        self.assertEqual(len({t["id"] for t in w.tramos}), len(w.tramos))
+        for t in w.tramos:
+            self.assertLess(max(math.dist(a, b) for a, b in zip(t["puntos"], t["puntos"][1:])), 60)
+        for s in w.sitios:
+            self.assertIsNotNone(s["nudo"], s["id"])
+        for c in CATALOGO:
+            self.assertTrue(w.vende(c["nombre"]))
+        for t in ("taller", "ruedas", "compra", "gasolinera"):
+            self.assertTrue(w.mas_cerca(0, 0, t))
+
+    def test_el_mapa_se_valida_conduciendo(self):
+        m, s = Motor(), FuenteEifel()
+        self.assertTrue(mover(m, s, lambda: m.e["mapa"]["ok"], 5))
+        m, s = Motor(), FuenteSimulada()            # carreteras que no existen en el mapa
+        for _ in range(9000):
+            m.tick(s.paso(DT), DT)
+        self.assertEqual((m.e["mapa"]["ok"], m.en_cualquier_sitio), (False, True))
+
+    def test_encargo_entre_lugares(self):
+        m, s = situado()
+        mover(m, s, lambda: m.ofertas, 2)
+        self.assertIn("De ", m.ofertas[0]["lugares"])
+        m.accion("aceptar", {"id": m.ofertas[0]["id"]})
+        self.assertTrue(mover(m, s, lambda: not m.activo), m.eventos)
+        self.assertEqual(m.e["stats"]["encargos"], 1, m.eventos)
+
+
+class TestTaller(unittest.TestCase):
+    def test_comprar_solo_en_su_concesionario(self):
+        m, s = situado("Hyundai i30 N Hatchback")
+        with self.assertRaisesRegex(Aviso, "Hyundai N Lounge"):
+            m.accion("comprar", {"coche": "Hyundai i30 N Hatchback"})
+        m.accion("ir", {"id": "z_poi_hyundain"})
+        self.assertTrue(mover(m, s, lambda: not m.guia))
+        for _ in range(100):
+            s.v = 0
+            s.objetivo, s.ruta, s.j = (0, 0), [], None
+            m.tick(s.paso(DT), DT)
+        m.accion("comprar", {"coche": "Hyundai i30 N Hatchback"})
+        self.assertIn("Hyundai i30 N Hatchback", m.e["garaje"])
+
+    def test_ruedas_se_gastan_y_se_cambian(self):
+        m = Motor()
+        m.e.update(dinero=60000, libre=1)
+        m.accion("comprar", {"coche": GOLF})
+        p, r = Pista(m), lambda: m.e["garaje"][GOLF]["ruedas"]
+        for _ in range(2000):
+            p.paso(100)
+        suave = r()["uso"]
+        self.assertAlmostEqual(suave, 100 * 2.78 / 110, delta=0.1)
+        for _ in range(2000):
+            p.paso(100, g=1.0)
+        self.assertGreater(r()["uso"] - suave, suave * 3)
+        r()["uso"] = 99.99
+        for _ in range(100):
+            p.paso(100)
+        m.ofertas = [{"id": 1}]
+        with self.assertRaisesRegex(Aviso, "ruedas"):
+            m.accion("aceptar", {"id": 1})
+        antes = m.e["dinero"]
+        m.accion("ruedas", {"coche": GOLF, "tipo": "mixto"})
+        self.assertEqual(r(), {"tipo": "mixto", "uso": 0.0})
+        self.assertLess(m.e["dinero"], antes)
+
+    def test_taller_exige_estar_alli_y_la_grua_no(self):
+        m, s = situado()
+        m.e["garaje"]["Mazda MX-5 NA"] = {"km": 0, "dano": 90, "pagado": 14000, "ruedas": {"tipo": "turismo", "uso": 85}}
+        m.tick(s.paso(DT), DT)
+        s.i = eifel().por_id["z_mp_wirft"]["nudo"]
+        m.u = m.m = Muestra(True, -4048, 2008, 0, 0, coche="Mazda MX-5 NA")
+        with self.assertRaisesRegex(Aviso, "taller"):
+            m.accion("reparar", {"coche": "Mazda MX-5 NA"})
+        m.accion("grua", {})
+        c = m.e["garaje"]["Mazda MX-5 NA"]
+        self.assertEqual((c["dano"], c["ruedas"]["uso"]), (0, 0))
+
+    def test_partida_antigua(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "carrera.json").write_text(json.dumps(
+                {"v": 1, "dinero": 7, "garaje": {GOLF: {"km": 5, "dano": 0, "pagado": 38000}}}))
+            m = Motor(d)
+            m.vista()
+            self.assertEqual((m.e["dinero"], m.e["garaje"][GOLF]["ruedas"]["uso"]), (7, 0))
+
+
+class TestTrafico(unittest.TestCase):
+    def cruzar(self, x, z, kmh, m, largo=400):
+        """Pasa en línea recta por un punto."""
+        for i in range(int(largo * 2 / (kmh / 3.6 * 0.05))):
+            m.tick(Muestra(True, x - largo + i * kmh / 3.6 * 0.05, z, 0, kmh, coche=GOLF), 0.05)
+
+    def test_radar_fijo_multa_solo_si_corres(self):
+        c = eifel().camaras[0]
+        for kmh, multas in ((52, 0), (95, 1)):
+            m, _ = situado(GOLF)
+            m._t_patrullas = 1e9
+            m._teletransporte()
+            m._t_patrullas = 1e9
+            self.cruzar(c["x"], c["z"], kmh, m)
+            self.assertEqual(len(m.e["multas"]), multas, m.eventos)
+        self.assertEqual(m.e["multas"][0]["eur"], 600)
+        with self.assertRaisesRegex(Aviso, "multas"):
+            m.accion("comprar", {"coche": GOLF})
+        m.accion("pagar", {})
+        self.assertEqual((m.e["multas"], m.e["dinero"]), ([], 49400))
+
+    def test_embargo(self):
+        m, s = situado()
+        m.multar(100, "x")
+        m.e["stats"]["km"] += R.EMBARGO_KM + 1
+        m.tick(s.paso(DT), DT)
+        m.tick(s.paso(DT), DT)
+        self.assertEqual((m.e["multas"], m.e["historial"][0]["eur"]), ([], -150))
+
+    def patrulla(self, para):
+        m, s = situado()
+        mover(m, s, lambda: s.v > 60, 1)
+        nudos = eifel().red
+        lejos, _ = nudos.distancias(s.j, 450)
+        ruta = next(r for r in (nudos.ruta(s.j, n) for n, d in lejos.items() if d > 350)
+                    if s.i not in r and math.dist(nudos.nudos[r[-1]][:2], nudos.nudos[r[0]][:2]) > 280)
+        x, z = nudos.nudos[ruta[-1]][:2]
+        m.patrullas = [{"x": x, "z": z, "nudo": ruta[-1], "limite": 100, "tipo": "control", "hecho": False}]
+        m._t_patrullas = 1e9
+        s.ruta, s.objetivo, s._meta = ruta[1:], None, None
+        vio = False
+        for _ in range(900):
+            if para:
+                s.seguir(m)
+            m.tick(s.paso(DT), DT)
+            vio |= bool(m.control)
+        self.assertTrue(vio)
+        return m
+
+    def test_control_parando(self):
+        m = self.patrulla(True)
+        self.assertFalse(m.e["multas"])
+        self.assertTrue(any("en regla" in e["texto"] for e in m.eventos), m.eventos)
+
+    def test_control_saltado(self):
+        self.assertEqual(self.patrulla(False).e["multas"][0]["eur"], R.MULTA_CONTROL)
+
+    def test_patrullas_cambian_de_sitio(self):
+        m, s = situado()
+        m.r.random = lambda: 0.1
+        m.tick(s.paso(DT), DT)
+        m.tick(s.paso(DT), DT)
+        uno = [p["nudo"] for p in m.patrullas]
+        self.assertEqual(len(uno), R.PATRULLAS)
+        m._reloj += R.PATRULLAS_S * 1.5
+        m.control = None
+        m.tick(s.paso(DT), DT)
+        self.assertNotEqual(uno, [p["nudo"] for p in m.patrullas])
+
+
+class TestRally(unittest.TestCase):
+    COCHE = "Mazda MX-5 NA"
+
+    def recorrer(self, m, pts, kmh, desvio=0):
+        dt, x, z = 0.05, *pts[0]
+        for _ in range(60):
+            m.tick(Muestra(True, x, z, 0, 0, coche=self.COCHE), dt)
+        for a, b in zip(pts, pts[1:]):
+            n = max(1, round(math.dist(a, b) / (kmh / 3.6 * dt)))
+            for i in range(1, n + 1):
+                m.tick(Muestra(True, a[0] + (b[0] - a[0]) * i / n + desvio, a[1] + (b[1] - a[1]) * i / n, 0, kmh, coche=self.COCHE), dt)
+                m.hud()
+
+    def test_reconocer_y_correr(self):
+        m, _ = situado()
+        t = eifel().tramos[0]
+        with self.assertRaisesRegex(Aviso, "reconocer"):
+            m.accion("rally", {"id": t["id"]})
+        m._t_patrullas = 1e9
+        m._teletransporte()
+        m._t_patrullas = 1e9
+        m.u = Muestra(True, *t["puntos"][0], coche=self.COCHE)
+        m.accion("rally", {"id": t["id"], "reconocer": True})
+        self.recorrer(m, t["puntos"], 50)
+        self.assertTrue(m.e["rally"][t["id"]]["visto"], m.eventos)
+        with self.assertRaisesRegex(Aviso, "propio"):
+            m.accion("rally", {"id": t["id"]})
+        m.e["garaje"][self.COCHE] = {"km": 0, "dano": 0, "pagado": 14000, "ruedas": {"tipo": "turismo", "uso": 0}}
+        with self.assertRaisesRegex(Aviso, "mixtos"):
+            m.accion("rally", {"id": t["id"]})
+        m.e["garaje"][self.COCHE]["ruedas"]["tipo"] = "mixto"
+        m.accion("rally", {"id": t["id"]})
+        self.recorrer(m, t["puntos"][::-1], 90)
+        f = m.e["rally"][t["id"]]
+        self.assertEqual((f["puesto"], len(f["tabla"])), (1, 6), m.eventos)
+        self.assertGreater(m.e["historial"][0]["eur"], 500)
+        self.assertGreater(m.e["garaje"][self.COCHE]["ruedas"]["uso"], 0)
+        # salirse del camino descalifica
+        m.u = Muestra(True, *t["puntos"][0], coche=self.COCHE)
+        m.accion("rally", {"id": t["id"]})
+        self.recorrer(m, t["puntos"][:2], 50)
+        self.recorrer(m, [[p[0] + 200, p[1]] for p in t["puntos"]], 50)
+        self.assertIsNone(m.rally)
+        self.assertEqual(f["veces"], 1)
+        json.dumps(m.vista())
+
+    def test_tramo_propio_y_cortado(self):
+        m, s = situado()
+        m.accion("grabar_tramo", {})
+        mover(m, s, lambda: m.grabando["m"] > 900, 3)
+        m.accion("grabar_tramo", {})
+        self.assertEqual([t["id"] for t in m.e["tramos"]], ["p1"])
+        antes = len(m._vista_rally())
+        m.accion("tramo_cortado", {"id": eifel().tramos[0]["id"]})
+        m.accion("borrar_tramo", {"id": "p1"})
+        self.assertEqual(len(m._vista_rally()), antes - 2)
+
+
+def almacen(peticiones, doble=False):
+    """ui_storage.uistorage como lo escribe el juego: protobuf con pares clave-valor."""
+    def campo(n, b):
+        largo, cab = len(b), bytes([n << 3 | 2])
+        while largo > 127:
+            cab += bytes([largo & 127 | 128])
+            largo >>= 7
+        return cab + bytes([largo]) + b
+    v = json.dumps({"peticiones": peticiones})
+    v = json.dumps(v) if doble else v
+    otra = campo(1, campo(1, b"HUD") + campo(2, b'{"x":1}'))
+    return otra + campo(1, campo(1, puente.CLAVE.encode()) + campo(2, v.encode())) + otra
+
+
+class TestPuente(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.ace, self.m = Path(d.name), Motor()
+        puente.carpeta_app(self.ace).mkdir(parents=True)
+
+    def peticion(self, id, accion, datos, hace=0):
+        return {"id": id, "t": time.time() * 1000 - hace, "accion": accion, "datos": datos}
+
+    def test_ida_y_vuelta(self):
+        f = self.ace / "ui_storage.uistorage"
+        f.write_bytes(almacen([self.peticion("vieja", "dificultad", {"valor": "duro"})]))
+        p = puente.Puente(self.m, self.ace)
+        p.paso(0)
+        self.assertEqual(self.m.e["dificultad"], "normal")      # era de antes de arrancar
+        f.write_bytes(almacen([self.peticion("vieja", "dificultad", {"valor": "duro"}),
+                               self.peticion("a", "dificultad", {"valor": "relajado"}),
+                               self.peticion("b", "comprar", {"coche": "nada"}), self.peticion("c", "guardar", {}),
+                               self.peticion("d", "espejo", {"x": 1}), self.peticion("e", "espejo", {}, 1e6)], True))
+        p.paso(1)
+        p.paso(2)
+        h = json.loads((p.dir / "hud.json").read_text("utf-8"))
+        self.assertEqual(h["respuestas"], {"a": None, "b": "Coche desconocido", "c": "Acción desconocida",
+                                           "d": "Petición incorrecta"})
+        self.assertEqual(self.m.e["dificultad"], "relajado")
+        self.assertEqual(json.loads((p.dir / "estado.json").read_text("utf-8"))["dificultad"], "relajado")
+
+    def test_fichero_a_medias(self):
+        p = puente.Puente(self.m, self.ace)
+        entero = almacen([self.peticion("a", "libre", {})])
+        for n in (0, 5, len(entero) // 2, len(entero) - 1):
+            (self.ace / "ui_storage.uistorage").write_bytes(entero[:n])
+            p.paso(n)
+        (self.ace / "ui_storage.uistorage").write_bytes(entero)
+        p.paso(999)
+        self.assertEqual(self.m.e["libre"], 1)
+
+
+class TestInstalador(unittest.TestCase):
+    def test_app_y_cargador(self):
+        with tempfile.TemporaryDirectory() as d:
+            ace = Path(d)
+            instalador.poner_app(ace)
+            app = json.loads((puente.carpeta_app(ace) / "app.json").read_text("utf-8"))
+            for f in app["scripts"] + app["styles"] + app["files"]:
+                self.assertTrue((puente.carpeta_app(ace) / f).is_file(), f)
+            self.assertEqual(app["version"], instalador.__version__)
+            self.assertEqual(instalador.marcador(ace).read_bytes(), b"")
+            with self.assertRaisesRegex(instalador.Fallo, "huella"):
+                instalador.poner_cargador(ace, bajar=lambda u: b"otra cosa")
+            self.assertFalse((ace / "mods" / instalador.CARGADOR).exists())
+            (ace / "mods" / instalador.CARGADOR).write_bytes(b"del usuario")
+            self.assertFalse(instalador.poner_cargador(ace))
+            instalador.quitar_app(ace)
+            self.assertFalse(puente.carpeta_app(ace).exists() or instalador.marcador(ace).exists())
+
+    def test_css_y_js_sin_lo_que_gameface_no_admite(self):
+        css, js = ((servidor.JUEGO / f).read_text("utf-8") for f in ("vida.css", "vida.js"))
+        css = css.split("*/", 1)[1]
+        for malo in ("inline-block", "inline-flex", "grid", "gap:", "text-transform", ":not(", ":empty", "overflow"):
+            self.assertNotIn(malo, css)
+        for malo in ("fetch(", "WebSocket", "Intl.", "toLocale", "confirm(", "prompt(", ".click("):
+            self.assertNotIn(malo, js)
+
+
 class TestServidor(unittest.TestCase):
     def setUp(self):
         self.motor = Motor()
@@ -317,24 +636,15 @@ class TestServidor(unittest.TestCase):
                 return e.code, e.read()
 
     def test_api(self):
-        for ruta in ("/", "/app.js", "/estilo.css", "/api/mapa?desde=zz"):
+        for ruta in ("/", "/vida.js", "/vida.css", "/mapa.json", "/hud.json"):
             self.assertEqual(self.pedir(ruta)[0], 200)
-        self.assertEqual(json.loads(self.pedir("/api/estado")[1])["dinero"], R.DINERO_INICIAL)
+        self.assertEqual(json.loads(self.pedir("/estado.json")[1])["dinero"], R.DINERO_INICIAL)
         self.assertEqual(self.pedir("/../motor.py")[0], 404)
-        self.assertEqual(self.pedir("/api/estado", Host="malo.example")[0], 403)
+        self.assertEqual(self.pedir("/estado.json", Host="malo.example")[0], 403)
         self.assertEqual(self.pedir("/api/espejo", b"{}")[0], 403)
         self.assertEqual(self.pedir("/api/espejo", b"{}", **{"X-Vida-Eifel": "1"})[0], 200)
         self.assertEqual(self.pedir("/api/comprar", b'{"coche":"nada"}', **{"X-Vida-Eifel": "1"})[0], 409)
-        self.assertEqual(self.pedir("/api/comprar", b"[1]", **{"X-Vida-Eifel": "1"})[0], 400)
-
-
-class TestPanel(unittest.TestCase):
-    def test_todos_los_estados(self):
-        m, _ = explorado(12)
-        self.assertIn("1.", lineas(m.vista())[1][0])
-        m.accion("aceptar", {"id": m.ofertas[0]["id"]})
-        self.assertIn("recogida", lineas(m.vista())[1][0])
-        self.assertEqual(lineas(Motor().vista())[0], "Vida Eifel")
+        self.assertEqual(self.pedir("/api/comprar", b"[1", **{"X-Vida-Eifel": "1"})[0], 400)
 
 
 @unittest.skipUnless(sys.platform == "win32", "memoria compartida real solo en Windows")
@@ -343,7 +653,6 @@ class TestWindows(unittest.TestCase):
         """Publica páginas falsas con los nombres del juego y las lee como si fuera él."""
         import ctypes
         import mmap
-        import time
         from vida_eifel.telemetria import PAGINAS, FuenteJuego
         f, g, s = Fisica(), Graficos(), Estatica()
         f.packetId, f.speedKmh, g.status, g.car_model = 5, 88.0, 2, b"Toyota GR86"
@@ -362,20 +671,9 @@ class TestWindows(unittest.TestCase):
         for mm in mapas:
             mm.close()
 
-    def test_panel_se_abre(self):
-        import tkinter
-        import vida_eifel.panel as panel
-        m, _ = explorado(12)
-        original = tkinter.Tk.mainloop
-
-        def breve(raiz, n=0):
-            raiz.after(600, raiz.destroy)
-            original(raiz, n)
-        tkinter.Tk.mainloop = breve
-        try:
-            panel.abrir(m, lambda: None)
-        finally:
-            tkinter.Tk.mainloop = original
+    def test_carpeta_del_juego(self):
+        self.assertEqual(instalador.carpeta_ace().name, "ACE")
+        self.assertTrue(instalador.carpeta_ace().is_absolute())
 
 
 if __name__ == "__main__":
