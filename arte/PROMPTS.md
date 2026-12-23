@@ -5,7 +5,7 @@ estilo, los demás retratos repiten los párrafos *Composition*, *Style*, *Light
 
 Todos los retratos usan el mismo recorte: cuadrado de 720 px desde (160, 45), reducido a 256 px. Los capítulos, 1280 × 720.
 
-Pendiente de repetir, sin versión para el juego: `cap2`.
+El fondo de bienvenida va a 1920 × 1080; la portada con título está en `docs/img/portada.jpg` y el icono, en `icono.ico`.
 
 ## Lola
 
