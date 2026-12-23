@@ -52,10 +52,9 @@ Lo primero es arreglar lo que falle en el bloque anterior. Después, ideas que n
 - [ ] Publicar una versión que se pueda descargar sin cuenta de GitHub.
 - [ ] ★ Dar a conocer el proyecto en la comunidad hispana.
 - [ ] Repostar pagando en las gasolineras del mapa.
-- [ ] Carnet por puntos: perderlos al correr y un curso para recuperarlos.
-- [ ] Coches de ocasión que rotan cada semana, con kilómetros y taras.
+- [ ] Carnet por puntos: perderlos al correr y un curso para recuperarlos. Perderlos no debe bloquear la historia.
+- [ ] Coches de ocasión que rotan cada semana, con kilómetros y taras. Cuentan para la colección.
 - [ ] Zonas de velocidad media, además de los retos puntuales.
-- [ ] Clientes con nombre y reputación.
 
 ## Más adelante
 
@@ -65,13 +64,15 @@ Ideas grandes, o que necesitan que lo anterior esté asentado:
 - [ ] Historia completa, con el guion ya escrito en [HISTORIA.md](HISTORIA.md) (cuenta el final):
   - [ ] Capítulo 1: Quince años de facturas. Va primero, tras corregir lo que falle de la 0.3.
   - [ ] Capítulos 2 a 5 y epílogo. Esperan a confirmar el mapa y los caminos de tierra.
+  - [ ] Clientes con nombre y reputación. Un solo sistema, que se estrena en el capítulo 2.
+  - [ ] Pilotos rivales que recuerdan los resultados. El mismo sistema sirve para Krüger y para las temporadas.
+  - [ ] Mejoras del taller de Lola.
   - [ ] Endgame: colección de coches, premios por nivel, temporadas y copas.
+  - [ ] Festival: calendario de eventos por estaciones, con copas de rally y asfalto. Se apoya en las temporadas.
 - [ ] Retratos y voz para los personajes.
 - [ ] Persecución: si te saltas un control, orden de búsqueda y tiempo para despistarla.
-- [ ] Festival: calendario de eventos por estaciones, con copas de rally y asfalto.
 - [ ] Coches abandonados en graneros, con pistas al explorar.
-- [ ] Seguro del coche, taller propio y garajes comprables.
-- [ ] Pilotos rivales que recuerdan los resultados.
+- [ ] Seguro del coche, taller propio y garajes comprables. El taller propio se decide con las mejoras del de Lola.
 
 Dependen de encontrar una forma segura de hacerlo en el juego, que hoy no conocemos
 ([límites](DISENO.md#límites-reales)):
@@ -81,6 +82,17 @@ Dependen de encontrar una forma segura de hacerlo en el juego, que hoy no conoce
 - [ ] ★ Que el neumático elegido y su desgaste cambien el agarre real del coche.
 - [ ] ★ Rivales en pista en las carreras off-road, además de sus tiempos.
 - [ ] GPS del propio juego para llevarte al destino.
+
+## Quién lleva cada parte
+
+El trabajo se reparte en dos áreas para no pisarse. Cada una revisa a la otra.
+
+| Área | Lleva | Revisa |
+| --- | --- | --- |
+| **Juego** | Instalador, interfaz, mapa, policía, rallys, talleres, fallos, versiones y esta hoja de ruta. De lo pendiente: gasolineras, carnet por puntos, coches de ocasión, velocidad media, seguro y garajes | Que la historia encaje con lo que ya funciona y que quepa en pantalla |
+| **Historia** | [HISTORIA.md](HISTORIA.md), los textos de los personajes y su código: capítulos, clientes con nombre, rivales, mejoras del taller de Lola, temporadas y copas | Que los textos y las cifras nuevas del juego no contradigan la historia |
+
+Las normas para no chocar están en [CONTRIBUTING.md](../CONTRIBUTING.md#para-no-chocar).
 
 ## Proponer una idea
 

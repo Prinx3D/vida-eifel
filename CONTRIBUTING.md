@@ -49,4 +49,15 @@ La arquitectura y sus motivos están en [docs/DISENO.md](docs/DISENO.md).
 - No subas archivos extraídos del juego ni recursos sin licencia compatible.
 - Una propuesta por *pull request*, con su prueba si cambia el comportamiento.
 
+### Para no chocar
+
+Las áreas y quién las lleva están en la [hoja de ruta](docs/HOJA_DE_RUTA.md#quién-lleva-cada-parte).
+
+- **Avisa antes de empezar** qué vas a hacer y qué ficheros tocas, y parte siempre de `main` al día.
+- `motor.py`, `reglas.py`, `rally.py`, `vida.js` y `vida.css` son **compartidos**: los cambios van en una rama y los
+  revisa la otra área antes de llegar a `main`. Solo una rama a la vez toca cada uno.
+- **Dinero:** ningún precio, premio ni multa nuevos sin que lo vea la otra área. Van todos en `reglas.py`.
+- **Partidas guardadas:** añade claves nuevas y no cambies el significado de las que hay. Una partida de la versión
+  anterior tiene que seguir funcionando, y una prueba debe comprobarlo.
+
 Al colaborar aceptas que tu aportación se publique bajo la licencia del proyecto, GPL-3.0.
