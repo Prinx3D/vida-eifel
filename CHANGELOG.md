@@ -2,6 +2,11 @@
 
 ## 0.4.0
 
+- Historia completa: cinco capítulos y epílogo, con diario para releerla. Se puede saltar.
+- Cuaderno de 27 tramos con medallas, y notas de Lola en el panel durante las carreras.
+- Clientes con nombre, estrellas e historias propias.
+- Taller de Lola: aportaciones y cinco mejoras.
+- Temporadas, festival, siete rivales, colección de 77 coches y premios por nivel.
 - Gasolina: tu coche tiene depósito y se llena, pagando, en las gasolineras del mapa. La grúa también lleva.
 - Carnet por puntos, con recuperación por conducir bien o con un curso.
 - Saltarse un control abre una persecución: despístalos o paga.

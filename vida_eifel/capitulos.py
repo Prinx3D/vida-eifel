@@ -361,7 +361,7 @@ class Capitulos:
         c = G.CLIENTES.get(nombre)
         if not c or not self._pasado(c["tras"]):
             raise Aviso("Todavía no conoces a ese cliente")
-        if self.sin_pasajeros and c["encargo"] in R.CON_PASAJEROS:      # solo los pasos de la historia están exentos
+        if self.sin_pasajeros:      # la historia no se bloquea, pero los clientes fijos son trabajo
             raise Aviso("Sin puntos no puedes llevar pasajeros: recupéralos en Carnets")
         f = self._cliente(nombre)
         if self.e["stats"]["encargos"] < f["espera"]:

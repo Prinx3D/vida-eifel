@@ -294,6 +294,14 @@ class TestMercado(unittest.TestCase):
 
 
 class TestPartidas(unittest.TestCase):
+    def test_sin_el_fichero_de_carreteras(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "carrera.json").write_text(json.dumps(
+                {"v": 1, "dinero": 5, "radares": [{"nudo": 900, "marcas": [1, 2, 3], "medalla": 1, "mejor": 90}]}))
+            m = Motor(d)
+            parado(m, 0, 0)
+            self.assertEqual((m.vista()["radares"], m.e["dinero"]), ([], 5))
+
     def test_una_partida_de_la_0_3_sigue_igual(self):
         viejo = {"v": 1, "dinero": 777, "xp": 500, "carnet": 1, "historia": {"paso": "fin", "inicial": MX5, "consejos": ["mapa"]},
                  "garaje": {n: {"km": 5.0, "dano": 3.0, "pagado": 100, "ruedas": {"tipo": "turismo", "uso": 10}} for n in list(POR_NOMBRE)[:6]}}
