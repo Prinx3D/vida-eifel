@@ -281,7 +281,7 @@ RIVALES = {
 }
 
 COPA_FINAL = [[L, "Los siete a la vez. Siete. Voy a necesitar otra libreta."],
-              [K, "Sobran cinco. Los conozco. Vigila a los dos que no hablan."]]
+              [K, "Sobran seis. Los conozco. Vigila a quien no habla."]]
 COPA_GANADA = [[N, "Lola levanta la Copa del Eifel. Pesa más de lo que parece. Krüger sostiene la escalera."],
                [K, "En el taller hay una balda libre. La puse hace un mes."],
                [L, "¿Hace un mes? Pero si aún no habíamos ganado."],
