@@ -538,6 +538,82 @@ class TestRally(unittest.TestCase):
         self.assertEqual(len(m._vista_rally()), antes - 2)
 
 
+class TestHistoria(unittest.TestCase):
+    COCHE = R.INICIALES[0]["nombre"]
+
+    def test_los_iniciales_son_los_mas_baratos(self):
+        nombres = [c["nombre"] for c in sorted(CATALOGO, key=lambda c: c["precio"])[:4]]
+        self.assertEqual({c["nombre"] for c in R.INICIALES}, set(nombres))
+
+    def test_empezar(self):
+        m = Motor()
+        with self.assertRaises(Aviso):
+            m.accion("empezar", {"coche": "Ferrari F40"})
+        with self.assertRaises(Aviso):
+            m.accion("saltar_historia", {})
+        m.accion("empezar", {"coche": self.COCHE, "dificultad": "duro"})
+        self.assertEqual((m.e["historia"]["paso"], m.e["dificultad"], list(m.e["garaje"])), ("volante", "duro", [self.COCHE]))
+        with self.assertRaisesRegex(Aviso, "regalo"):
+            m.accion("vender", {"coche": self.COCHE})
+        m.accion("otro_coche", {})
+        self.assertEqual((m.e["historia"]["paso"], m.e["garaje"]), ("bienvenida", {}))
+        with self.assertRaises(Aviso):
+            m.accion("empezar", {"coche": self.COCHE, "dificultad": "imposible"})
+        self.assertEqual(m.e["garaje"], {})
+
+    def test_mision_completa(self):
+        """La presentación entera, conduciendo un coche virtual por el mapa real."""
+        m, s = Motor(semilla=2), FuenteEifel(self.COCHE)
+        m._desplegar = lambda *_: None
+        m.accion("empezar", {"coche": self.COCHE})
+        paso = lambda: m.e["historia"]["paso"]
+        self.assertTrue(mover(m, s, lambda: paso() == "encargo", 5), paso())
+        mover(m, s, lambda: m.ofertas, 2)
+        m.accion("aceptar", {"id": m.ofertas[0]["id"]})
+        self.assertTrue(mover(m, s, lambda: paso() == "ruedas"), m.eventos)
+        m.accion("ir", {"servicio": "ruedas"})
+        self.assertTrue(mover(m, s, lambda: not m.guia))
+        m.accion("libre", {})
+        m.accion("ruedas", {"coche": self.COCHE, "tipo": "turismo"})
+        m.accion("libre", {})
+        self.assertEqual(paso(), "radar")
+        s.v_obj = 45
+        s.j = s.j if s.j is not None else next(iter(s.red.aristas[s.i]))
+        m.accion("ir", {"servicio": "radar"})
+        self.assertTrue(mover(m, s, lambda: paso() == "carnet"), (paso(), m.eventos))
+        m._fin_prueba(next(p for p in R.PRUEBAS if p["id"] == "b2"), 1.5)
+        mover(m, s, lambda: paso() == "tierra", 1)
+        m._ficha(eifel().tramos[0]["id"])["visto"] = True
+        mover(m, s, lambda: paso() == "fin", 1)
+        self.assertEqual(paso(), "fin")
+        self.assertIn("tuyo", m.hud()["mision"]["texto"])
+        json.dumps(m.vista())
+
+    def test_sin_mapa_no_se_atasca(self):
+        m = Motor()
+        m.accion("empezar", {"coche": self.COCHE})
+        m.e["mapa"]["fallo"] = True
+        m.e["historia"]["paso"] = "radar"
+        m._avanzar_historia()
+        self.assertEqual(m.e["historia"]["paso"], "carnet")
+
+    def test_partidas_anteriores_y_nueva(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "carrera.json"
+            f.write_text(json.dumps({"garaje": {}, "dinero": 9}))
+            self.assertEqual(Motor(d).e["historia"]["paso"], "bienvenida")
+            f.write_text(json.dumps({"garaje": {GOLF: {"km": 5, "dano": 0, "pagado": 38000}}, "dinero": 77}))
+            m = Motor(d)
+            self.assertEqual(m.e["historia"]["paso"], "fin")
+            m.accion("consejo", {"id": "rally"})
+            m.accion("consejo", {"id": "cualquiera"})
+            self.assertEqual(m.vista()["historia"]["consejos"], ["rally"])
+            m.accion("nueva", {})
+            self.assertEqual((m.e["historia"]["paso"], m.e["garaje"], m.e["dinero"]), ("bienvenida", {}, R.DINERO_INICIAL))
+            copia = next(Path(d).glob("anterior-*/carrera.json"))
+            self.assertEqual(json.loads(copia.read_text("utf-8"))["dinero"], 77)
+
+
 def almacen(peticiones, doble=False):
     """ui_storage.uistorage como lo escribe el juego: protobuf con pares clave-valor."""
     def campo(n, b):
@@ -611,6 +687,7 @@ class TestInstalador(unittest.TestCase):
 
     def test_css_y_js_sin_lo_que_gameface_no_admite(self):
         css, js = ((servidor.JUEGO / f).read_text("utf-8") for f in ("vida.css", "vida.js"))
+        js += (servidor.JUEGO / "textos.js").read_text("utf-8")
         css = css.split("*/", 1)[1]
         for malo in ("inline-block", "inline-flex", "grid", "gap:", "text-transform", ":not(", ":empty", "overflow"):
             self.assertNotIn(malo, css)

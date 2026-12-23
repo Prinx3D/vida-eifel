@@ -11,6 +11,7 @@ from . import reglas as R
 from .carreteras import Red, escribir_json, leer_json
 from .aviso import Aviso
 from .coches import CATALOGO, POR_NOMBRE, PRECIO_DESCONOCIDO, identificar
+from .historia import INICIO, Historia, historia_antigua, historia_nueva
 from .mundo import eifel
 from .rally import Rally
 from .taller import Taller, ruedas_nuevas
@@ -31,11 +32,13 @@ def estado_nuevo() -> dict:
             "vistos": [], "precios": {}, "radares": [], "prox_radar_km": 3.0, "dificultad": "normal",
             "espejo": 0.0, "espejo_manual": 0, "historial": [],
             "mapa": {"ok": False, "fallo": False, "bien": 0, "total": 0}, "libre": 0,
-            "multas": [], "rally": {}, "tramos": [], "ritmo": 1.0,
+            "multas": [], "rally": {}, "tramos": [], "ritmo": 1.0, "historia": historia_nueva(),
             "stats": {"km": 0.0, "encargos": 0, "fallidos": 0, "ganado": 0, "vmax": 0.0}}
 
 
-class Motor(Trafico, Taller, Rally):
+class Motor(Trafico, Taller, Rally, Historia):
+    _estado_nuevo = staticmethod(estado_nuevo)
+
     def __init__(self, carpeta: Path | None = None, semilla=None):
         self.carpeta = Path(carpeta) if carpeta else None
         self.r = random.Random(semilla)
@@ -45,7 +48,7 @@ class Motor(Trafico, Taller, Rally):
         if self.carpeta:
             guardado = leer_json(self.carpeta / "carrera.json")
             if guardado:
-                self.e.update(guardado)
+                self.e.update({"historia": historia_antigua(guardado.get("garaje"))}, **guardado)
             for c in self.e["garaje"].values():
                 c.setdefault("ruedas", ruedas_nuevas())     # partidas de la 0.1
             self.red = Red.cargar(self.carpeta / "carreteras.json")
@@ -148,6 +151,7 @@ class Motor(Trafico, Taller, Rally):
                 pass
             elif not self.ofertas and self._reloj - self._t_ofertas > 5:
                 self._generar_ofertas()
+            self._avanzar_historia()
             if time.monotonic() - self._t_guardado > 30:
                 self.guardar()
 
@@ -166,6 +170,8 @@ class Motor(Trafico, Taller, Rally):
             self.e["vistos"].append(coche)
         if coche in self.e["garaje"]:
             self.avisar(f"Conduces tu {coche}")
+        elif self.e["historia"]["paso"] == INICIO:
+            pass                    # todavía no hay carrera: sobra hablarle de alquileres
         elif self.permitido(coche):
             self.avisar(f"{coche} de alquiler: cobras el {R.FACTOR_ALQUILER:.0%} de cada encargo")
         else:
@@ -621,6 +627,7 @@ class Motor(Trafico, Taller, Rally):
             raise Aviso("Acción desconocida")
         with self.lock:
             metodo(**datos)
+            self._avanzar_historia()
             self.cambios += 1
             self.guardar()
 
@@ -654,6 +661,11 @@ class Motor(Trafico, Taller, Rally):
             raise Aviso("Entra en el free roam")
         if not self.e["mapa"]["ok"]:
             raise Aviso("Conduce un kilómetro para situarte en el mapa")
+        if servicio == "radar":
+            c = min(self.mundo.camaras, key=lambda c: math.hypot(c["x"] - self.u.x, c["z"] - self.u.z))
+            self._fijar_guia((c["x"], c["z"]))
+            self.guia["sitio"] = f"Radar, límite {c['limite']}"
+            return
         s = self.mundo.por_id.get(id) if id else self.mundo.mas_cerca(self.u.x, self.u.z, servicio)
         if not s:
             raise Aviso("Lugar desconocido")
@@ -729,7 +741,8 @@ class Motor(Trafico, Taller, Rally):
             garaje = [{"nombre": n, "km": round(c["km"], 1), "dano": round(c["dano"]),
                        "ruedas": R.NEUMATICOS[c["ruedas"]["tipo"]]["nombre"], "uso": round(c["ruedas"]["uso"]),
                        "precios": {t: self.precio_ruedas(n, t, (aqui or {}).get("ruedas") or 1) for t in R.NEUMATICOS},
-                       "taller": self.coste_reparacion(n, c["dano"]), "venta": self.valor_venta(n)}
+                       "taller": self.coste_reparacion(n, c["dano"]), "venta": self.valor_venta(n),
+                       "regalo": bool(c.get("regalo"))}
                       for n, c in e["garaje"].items()]
             return {
                 "vivo": m.vivo, "online": m.online, "coche": self.coche, "propio": self.coche in e["garaje"],
@@ -747,7 +760,7 @@ class Motor(Trafico, Taller, Rally):
                 "pruebas": [dict(p, logro=e["pruebas"].get(p["id"])) for p in R.PRUEBAS],
                 "radares": [dict(r, punto=self.red.nudos[r["nudo"]][:2]) for r in e["radares"]],
                 "coches": coches, "garaje": garaje, "stats": e["stats"], "historial": e["historial"],
-                "eventos": self.eventos,
+                "historia": self._vista_historia(), "eventos": self.eventos,
             }
 
     def hud(self) -> dict:
@@ -761,7 +774,7 @@ class Motor(Trafico, Taller, Rally):
                  "coche": {"dano": round(c["dano"]), "uso": round(c["ruedas"]["uso"]),
                            "mal": c["dano"] > R.DANO_MULTA or c["ruedas"]["uso"] >= R.USO_ILEGAL} if c else None}
             resto, ang = self._guia() if self.guia else (None, None)
-            v.update(resto=resto, angulo=ang, tarea=self._tarea())
+            v.update(resto=resto, angulo=ang, tarea=self._tarea(), mision=self._mision(), nueva=self.e["historia"]["paso"] == INICIO)
             s = self.sitio() if m.vivo else None
             if s and (s.get("taller") or s.get("ruedas") or s.get("marcas")):
                 v["aqui"] = s["nombre"]

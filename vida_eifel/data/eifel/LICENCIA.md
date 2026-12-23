@@ -8,5 +8,4 @@
 
 Modificaciones: tramos subdivididos, límites asignados a cada nudo, servicios asignados a los lugares.
 
-El uso privado no tiene condiciones. Si algún día se publica o reparte el programa con estos datos dentro, hay que
-hacerlo bajo GPL-3.0, manteniendo estos avisos, o sustituirlos por otros propios.
+El proyecto se distribuye bajo GPL-3.0 (ver `LICENSE`), y estos avisos deben mantenerse en cualquier copia.

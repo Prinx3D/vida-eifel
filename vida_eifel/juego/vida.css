@@ -1,56 +1,67 @@
-/* Gameface: solo flexbox, sin gap. Colores del propio juego para que no desentone. */
-.ve-pantalla, .ve-avisos, .ve-hud, .ve-entrada { font-family: var(--font-family-main), 'rajdhani', sans-serif; font-weight: 500; color: #ffffff; }
+/*
+ * Gameface: solo flexbox, sin gap. Para no desentonar se usan la fuente del juego (Rajdhani), esquinas rectas y
+ * sus colores (la pantalla mide siempre 67.5rem de alto): panel #2f3132, control #151717, foco #bd0000, selección blanca con texto negro, apagado #adb8b8.
+ */
+.ve-pantalla, .ve-avisos, .ve-hud, .ve-entrada { font-family: rajdhani, sans-serif; font-weight: 500; color: #ffffff; }
 .ve-entrada { position: absolute; left: 2rem; bottom: 6rem; width: 18rem; display: flex; z-index: 900; }
 
-.ve-pantalla { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2000; display: none; flex-direction: column; background-color: #151717; pointer-events: auto; }
+.ve-pantalla { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2000; display: none; flex-direction: column; background-color: rgba(21, 23, 23, 0.96); pointer-events: auto; }
 .ve-cabecera { display: flex; flex-direction: row; align-items: center; padding: 1.2rem 3rem; background-color: #0e1010; border-bottom: 0.2rem solid #bd0000; }
 .ve-marca { font-size: 2rem; font-weight: 700; letter-spacing: 0.1rem; flex-grow: 1; }
-.ve-cab-dato { font-size: 1.2rem; color: #b4bebe; margin-right: 2rem; }
+.ve-cab-dato { font-size: 1.2rem; color: #adb8b8; margin-right: 2rem; }
 .ve-cab-dinero { font-size: 1.7rem; font-weight: 700; margin-right: 2rem; }
 .ve-pestanas { display: flex; flex-direction: row; padding: 0 3rem; background-color: #0e1010; }
-.ve-pestana { padding: 0.9rem 1.4rem; font-size: 1.2rem; font-weight: 600; color: #b4bebe; cursor: pointer; border-bottom: 0.25rem solid #0e1010; }
-.ve-pestana:hover { color: #ffffff; background-color: #232626; }
+.ve-pestana { padding: 0.9rem 1.4rem; font-size: 1.2rem; font-weight: 600; color: #adb8b8; cursor: pointer; border-bottom: 0.25rem solid #0e1010; }
+.ve-pestana:hover { color: #ffffff; background-color: #2f3132; }
 .ve-pestana.ve-activo { color: #ffffff; border-bottom: 0.25rem solid #bd0000; }
 .ve-cuerpo { display: flex; flex-direction: column; flex-grow: 1; padding: 1.4rem 3rem; }
 
+.ve-cuerpo.ve-centro { justify-content: center; padding: 0 10rem 8rem 10rem; }
+.ve-centro .ve-grande { font-size: 3.4rem; }
+.ve-centro .ve-nota { font-size: 1.4rem; line-height: 2rem; }
+.ve-centro .ve-parrafo { font-size: 1.5rem; line-height: 2.1rem; }
+.ve-centro .ve-tarjeta { min-height: 14rem; }
+.ve-centro .ve-tarjeta-t { font-size: 2rem; }
+
 .ve-titulo { font-size: 1.5rem; font-weight: 700; margin-top: 0.4rem; margin-bottom: 0.6rem; }
-.ve-nota { font-size: 1.1rem; line-height: 1.5rem; color: #b4bebe; margin-bottom: 0.7rem; }
-.ve-fila { display: flex; flex-direction: row; align-items: center; padding: 0.7rem 1.2rem; margin-bottom: 0.5rem; background-color: #232626; }
+.ve-nota { font-size: 1.1rem; line-height: 1.5rem; color: #adb8b8; margin-bottom: 0.7rem; }
+.ve-fila { display: flex; flex-direction: row; align-items: center; padding: 0.7rem 1.2rem; margin-bottom: 0.5rem; background-color: #2f3132; }
 .ve-fila-texto { display: flex; flex-direction: column; flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
 .ve-fila-titulo { font-size: 1.3rem; font-weight: 700; }
-.ve-fila-linea { font-size: 1.1rem; line-height: 1.5rem; color: #b4bebe; }
+.ve-fila-linea { font-size: 1.1rem; line-height: 1.5rem; color: #adb8b8; }
 .ve-fila-dcha { display: flex; flex-direction: row; align-items: center; flex-shrink: 0; }
 .ve-eur { font-size: 1.4rem; font-weight: 700; margin-right: 1rem; }
-.ve-boton { display: flex; align-items: center; justify-content: center; padding: 0.5rem 1.2rem; margin-right: 0.6rem; font-size: 1.1rem; font-weight: 600; background-color: #3a3f3f; color: #ffffff; cursor: pointer; align-self: flex-start; white-space: nowrap; }
-.ve-boton:hover, .ve-boton:focus { background-color: #5a6161; }
-.ve-boton.ve-si { background-color: #bd0000; }
+.ve-boton { border: 1px solid #454a4b; display: flex; align-items: center; justify-content: center; padding: 0.5rem 1.2rem; margin-right: 0.6rem; font-size: 1.1rem; font-weight: 500; background-color: #151717; color: #ffffff; cursor: pointer; align-self: flex-start; white-space: nowrap; }
+.ve-boton:hover, .ve-boton:focus { background-color: #bd0000; }
+.ve-boton.ve-si { background-color: #bd0000; font-weight: 600; }
 .ve-boton.ve-si:hover, .ve-boton.ve-si:focus { background-color: #dd1a1a; }
-.ve-boton.ve-no { background-color: #1c1e1f; color: #6f7777; cursor: default; }
-.ve-boton.ve-activo { background-color: #ffffff; color: #151717; }
+.ve-boton.ve-no { background-color: #232526; color: #6f7777; cursor: default; }
+.ve-boton.ve-activo { background-color: #ffffff; color: #000000; }
+.ve-boton.ve-activo:hover, .ve-boton.ve-activo:focus { background-color: #ffffff; color: #000000; }
 .ve-fila-dcha .ve-boton { align-self: center; margin-right: 0; margin-left: 0.6rem; }
 .ve-sub, .ve-linea { display: flex; flex-direction: row; align-items: center; margin-bottom: 0.8rem; }
 .ve-linea .ve-boton, .ve-sub .ve-boton { align-self: center; }
 .ve-linea .ve-nota { margin-bottom: 0; margin-left: 1rem; }
 .ve-paginas { display: flex; flex-direction: row; align-items: center; margin-top: 0.4rem; }
 .ve-paginas .ve-boton { align-self: center; }
-.ve-pagina { font-size: 1.1rem; color: #b4bebe; margin: 0 1.2rem 0 0.6rem; }
-.ve-tarea { display: flex; flex-direction: column; padding: 1.4rem; background-color: #232626; }
+.ve-pagina { font-size: 1.1rem; color: #adb8b8; margin: 0 1.2rem 0 0.6rem; }
+.ve-tarea { display: flex; flex-direction: column; padding: 1.4rem; background-color: #2f3132; }
 .ve-tarea .ve-boton { margin-top: 1rem; }
 .ve-grande { font-size: 2rem; font-weight: 700; margin-bottom: 0.4rem; }
 .ve-barra { display: flex; height: 0.5rem; background-color: #0e1010; margin-top: 0.6rem; }
 .ve-barra-i { height: 100%; background-color: #5fd98f; }
 .ve-barra-i.ve-mal { background-color: #ff5a4a; }
-.ve-medalla { font-size: 1.1rem; font-weight: 600; color: #b4bebe; }
+.ve-medalla { font-size: 1.1rem; font-weight: 600; color: #adb8b8; }
 .ve-m1 { color: #d9935a; } .ve-m2 { color: #d5dcdc; } .ve-m3 { color: #ffdb4a; }
 .ve-columnas { display: flex; flex-direction: row; }
 .ve-columna { display: flex; flex-direction: column; width: 48%; margin-right: 2%; }
 .ve-dato { display: flex; flex-direction: row; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #3a3f3f; font-size: 1.1rem; }
-.ve-dato-n { font-size: 1.1rem; color: #b4bebe; margin-right: 1rem; }
+.ve-dato-n { font-size: 1.1rem; color: #adb8b8; margin-right: 1rem; }
 .ve-mapa { width: 100%; height: 56vh; }
 
 .ve-avisos { position: absolute; right: 3rem; bottom: 2rem; width: 30rem; display: flex; flex-direction: column; z-index: 3000; pointer-events: none; }
 .ve-avisos-hud { right: auto; left: 50%; margin-left: -15rem; top: 9rem; bottom: auto; }
-.ve-aviso { padding: 0.8rem 1.2rem; margin-bottom: 0.5rem; font-size: 1.2rem; line-height: 1.5rem; background-color: #232626; border-left: 0.3rem solid #b4bebe; }
+.ve-aviso { padding: 0.8rem 1.2rem; margin-bottom: 0.5rem; font-size: 1.2rem; line-height: 1.5rem; background-color: #2f3132; border-left: 0.3rem solid #adb8b8; }
 .ve-aviso-bien { border-left: 0.3rem solid #5fd98f; }
 .ve-aviso-mal { border-left: 0.3rem solid #ff5a4a; }
 
@@ -65,5 +76,44 @@
 .ve-flecha { display: flex; width: 2.6rem; height: 2.6rem; align-items: center; justify-content: center; }
 .ve-flecha-p { width: 0; height: 0; border-left: 0.9rem solid transparent; border-right: 0.9rem solid transparent; border-bottom: 2.2rem solid #ffdb4a; }
 .ve-h-resto { font-size: 1.1rem; font-weight: 700; }
-.ve-h-pie { font-size: 0.95rem; color: #b4bebe; margin-top: 0.5rem; }
+.ve-h-pie { font-size: 0.95rem; color: #adb8b8; margin-top: 0.5rem; }
 .ve-h-mal { color: #ff7a5c; }
+
+/* Bienvenida, misión y ayuda */
+.ve-retrato { display: flex; align-items: center; justify-content: center; width: 6rem; height: 6rem; margin-right: 1.6rem; flex-shrink: 0; background-color: #bd0000; font-size: 3.6rem; font-weight: 700; }
+.ve-habla { display: flex; flex-direction: row; align-items: flex-start; padding: 1.6rem; margin-bottom: 1rem; background-color: #2f3132; }
+.ve-habla-texto { display: flex; flex-direction: column; flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.ve-habla-n { font-size: 1.1rem; font-weight: 600; color: #adb8b8; margin-bottom: 0.3rem; }
+.ve-parrafo { font-size: 1.3rem; line-height: 1.8rem; margin-bottom: 0.6rem; }
+.ve-tarjetas { display: flex; flex-direction: row; align-items: stretch; margin-top: 1rem; margin-bottom: 1rem; }
+.ve-tarjeta { display: flex; flex-direction: column; flex-grow: 1; flex-shrink: 1; flex-basis: 0; padding: 1.6rem; margin-right: 1rem; background-color: #2f3132; border-top: 0.25rem solid #2f3132; }
+.ve-tarjeta:last-child { margin-right: 0; }
+.ve-tarjeta-t { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.5rem; }
+.ve-tarjeta-l { font-size: 1.1rem; color: #adb8b8; }
+.ve-tarjeta-d { font-size: 1.1rem; color: #adb8b8; margin-bottom: 0.8rem; }
+.ve-elegible { cursor: pointer; }
+.ve-elegible:hover, .ve-elegible:focus { border-top: 0.25rem solid #bd0000; background-color: #3a3d3e; }
+.ve-elegible.ve-activo { background-color: #ffffff; color: #000000; border-top: 0.25rem solid #bd0000; }
+.ve-elegible.ve-activo .ve-tarjeta-l, .ve-elegible.ve-activo .ve-tarjeta-d { color: #454a4b; }
+.ve-hojas { display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-top: 1rem; }
+.ve-hojas .ve-boton { align-self: center; margin-right: 0; padding: 0.8rem 2.4rem; font-size: 1.3rem; }
+.ve-puntos { display: flex; flex-direction: row; }
+.ve-punto { width: 2.4rem; height: 0.3rem; margin: 0 0.3rem; background-color: #454a4b; }
+.ve-punto.ve-activo { background-color: #ffffff; }
+.ve-ancha { width: 66%; margin-right: 3%; }
+.ve-estrecha { width: 31%; margin-right: 0; }
+.ve-objetivo { display: flex; flex-direction: row; align-items: center; padding: 1rem 1.6rem; margin-bottom: 1rem; background-color: #2f3132; border-left: 0.3rem solid #bd0000; }
+.ve-objetivo-n { font-size: 1.1rem; color: #adb8b8; margin-right: 1.2rem; }
+.ve-objetivo-t { font-size: 1.4rem; font-weight: 600; flex-grow: 1; }
+.ve-paso { display: flex; flex-direction: row; align-items: center; padding: 0.7rem 1rem; margin-bottom: 0.3rem; background-color: #232526; color: #adb8b8; }
+.ve-paso-m { width: 0.8rem; height: 0.8rem; margin-right: 1rem; background-color: #454a4b; }
+.ve-paso-t { font-size: 1.2rem; }
+.ve-paso.ve-hecho .ve-paso-m { background-color: #5fd98f; }
+.ve-paso.ve-actual { background-color: #ffffff; color: #000000; }
+.ve-paso.ve-actual .ve-paso-m { background-color: #bd0000; }
+.ve-consejo { display: flex; flex-direction: row; align-items: center; padding: 0.8rem 1.2rem; margin-bottom: 0.8rem; background-color: #2f3132; border-left: 0.3rem solid #ffffff; }
+.ve-consejo-t { font-size: 1.2rem; line-height: 1.6rem; flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-right: 1.5rem; }
+.ve-consejo .ve-boton { align-self: center; margin-right: 0; }
+.ve-dialogo { position: absolute; left: 50%; bottom: 4rem; width: 60rem; margin-left: -30rem; display: flex; flex-direction: column; z-index: 1500; pointer-events: none; font-family: rajdhani, sans-serif; font-weight: 500; color: #ffffff; }
+.ve-dialogo .ve-habla { margin-bottom: 0; background-color: rgba(21, 23, 23, 0.92); }
+.ve-dialogo-o { font-size: 1.2rem; font-weight: 600; color: #ffdb4a; }

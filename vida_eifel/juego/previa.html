@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Vida Eifel (vista previa)</title>
-<style>html { font-size: 12px; } body { margin: 0; height: 100vh; overflow: hidden; position: relative; background: #48584f; }
+<style>html { font-size: min(calc(100vw / 120), calc(100vh / 67.5)); } body { margin: 0; height: 100vh; overflow: hidden; position: relative; background: #48584f; }
 .boton-juego { background: #232626; color: #fff; padding: 1rem 2rem; font: 600 1.3rem sans-serif; cursor: pointer; }</style>
 <link rel="stylesheet" href="/vida.css"></head>
 <body><div id="vidaeifel"></div>
@@ -44,4 +44,5 @@
     JSON.parse = function (t) { var d = analizar(t); if (d && d.tarea !== undefined) { d.t = Date.now(); d.respuestas = respuestas; } return d; };
 }());
 </script>
+<script src="/textos.js"></script>
 <script src="/vida.js"></script></body></html>

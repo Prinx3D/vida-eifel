@@ -1,0 +1,19 @@
+name: Algo falla
+description: Un error, un sitio mal colocado o algo que no se entiende
+labels: [fallo]
+body:
+  - type: textarea
+    attributes: { label: "¿Qué ha pasado?", description: "Qué hacías, qué esperabas y qué ha ocurrido." }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Versión de Vida Eifel, placeholder: "0.3.0" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Versión del juego, placeholder: "0.10.2" }
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: Registro o diagnóstico
+      description: "Está en %LOCALAPPDATA%\\VidaEifel (registro.txt). El registro puede contener tu nombre de usuario de Windows: bórralo si no quieres publicarlo."
+  - type: textarea
+    attributes: { label: Capturas, description: "Arrastra aquí las imágenes." }

@@ -1,0 +1,9 @@
+name: Idea
+description: Algo que te gustaría ver en Vida Eifel
+labels: [idea]
+body:
+  - type: textarea
+    attributes: { label: "¿Qué propones?" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "¿Qué aporta al jugador?" }

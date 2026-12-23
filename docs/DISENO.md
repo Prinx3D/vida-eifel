@@ -13,9 +13,18 @@
 ## Módulos
 
 `estructuras` (memoria compartida) → `telemetria` (normaliza a `Muestra`) → `motor` (estado, encargos y carnets), con
-`taller` (garaje, ruedas, averías), `trafico` (límites, radares, policía) y `rally`. `mundo` es el mapa de serie y
+`taller` (garaje, ruedas, averías), `trafico` (límites, radares, policía), `rally` e `historia` (la misión de presentación). `mundo` es el mapa de serie y
 `carreteras` el grafo aprendido y las rutas. `reglas` contiene todos los números. `puente` habla con el juego,
 `instalador` lo coloca todo y `servidor` da la vista previa. La app del juego está en `vida_eifel/juego/`.
+
+## Interfaz
+
+El juego fija `1rem = min(ancho / 120, alto / 67,5)`: la pantalla mide lo mismo en rem en cualquier resolución 16:9, y la
+vista previa hace igual. La fuente (Rajdhani) y los colores son los que usan otros mods para imitar los menús. Falta
+compararlo con capturas del juego.
+
+Los pasos de la misión se cumplen mirando el estado de la carrera, no pulsando un botón. Los textos largos están en
+`juego/textos.js`, y los de la misión en `historia.py`, para poder traducirlos.
 
 ## Límites reales
 
@@ -38,4 +47,5 @@ EVO CAREER hace más porque carga una DLL en el juego. Es más potente, pero má
 3. Que las coordenadas de la telemetría son las del mapa (lo comprueba el mod solo: debe avisar «Situado en el mapa»).
 4. La escala de `carDamage` y de las fuerzas G, de las que dependen reparaciones y desgaste.
 5. Qué caminos de tierra son transitables. Los que no, se descartan con *Está cortado*.
-6. El signo del volante, del que depende la corrección automática de la flecha.
+6. Que los cuatro coches iniciales se pueden elegir en el free roam sin haberlos comprado en el juego.
+7. El signo del volante, del que depende la corrección automática de la flecha.

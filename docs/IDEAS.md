@@ -9,7 +9,14 @@ Lista viva. Las tuyas entran según las cuentas; al hacerlas pasan a *Hecho*.
 - [ ] Que el neumático elegido y su desgaste cambien el agarre real del coche.
 - [ ] Rivales en pista en las carreras off-road, además de sus tiempos.
 
+- [ ] Traducir a otros idiomas cuando el modo esté pulido en español.
+- [ ] Comparar la interfaz con capturas de los menús del juego y afinarla.
+- [ ] Publicar el proyecto y darlo a conocer en la comunidad hispana.
+
 ## Propuestas
+
+- [ ] Más capítulos de la historia: un rival, el taller de Lola en apuros y una copa final.
+- [ ] Retratos y voz para los personajes.
 
 - [ ] Persecución: si te saltas un control, orden de búsqueda y tiempo para despistarla.
 - [ ] Carnet por puntos: perderlos al correr y un curso para recuperarlos.
@@ -32,4 +39,8 @@ Lista viva. Las tuyas entran según las cuentas; al hacerlas pasan a *Hecho*.
 - [x] 0.2: reparación obligatoria de los daños.
 - [x] 0.2: radares con multas.
 - [x] 0.2: controles rutinarios y patrullas que cambian de sitio.
+- [x] 0.3: bienvenida, instrucciones, ayuda y consejos en cada apartado.
+- [x] 0.3: misión principal de presentación y primer coche a elegir entre cuatro.
+- [x] 0.3: interfaz con la fuente, la escala y los colores del juego.
+- [x] 0.3: repositorio preparado para colaborar.
 - [x] 0.2: rallys en caminos de tierra y tramos propios.

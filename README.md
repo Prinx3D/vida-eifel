@@ -3,8 +3,11 @@
 Modo carrera no oficial para el free roam de **Assetto Corsa EVO**, dentro del propio juego: trabaja, compra coches,
 cuídalos, respeta los radares y corre rallys por los caminos del Eifel.
 
-> **Estado: 0.2, sin probar todavía dentro del juego real.** Está probado con un simulador y con el código del cargador
-> de apps. Lo que hay que confirmar en la primera prueba está en [docs/DISENO.md](docs/DISENO.md).
+![Bienvenida de Lola](docs/img/bienvenida.png)
+
+> **Estado: 0.3, sin probar todavía dentro del juego real.** Está probado con un simulador y con el código del cargador
+> de apps. Las capturas son de la vista previa. Lo que falta por confirmar está en [docs/DISENO.md](docs/DISENO.md) y
+> **buscamos gente que lo pruebe**: [cómo colaborar](CONTRIBUTING.md).
 
 ## Instalar
 
@@ -28,8 +31,14 @@ El panel se arrastra con el ratón. La tecla se cambia en *Carrera*.
 
 ## Cómo se juega
 
-- **Al empezar**, conduce un kilómetro por carretera: el mod comprueba que su mapa coincide con el del juego y activa
-  todo lo que depende del lugar.
+| | |
+| --- | --- |
+| ![Elección del primer coche](docs/img/coche.png) | ![Misión principal](docs/img/mision.png) |
+
+- **Al empezar**, Lola te cuenta de qué va esto, eliges uno de cuatro coches modestos y te enseña el oficio en siete
+  lecciones. Se pueden saltar, y todo está explicado también en *Ayuda*.
+- **El primer kilómetro** por carretera sirve para comprobar que el mapa del mod coincide con el del juego. Entonces se
+  activa todo lo que depende del lugar.
 - **Encargos**: reparto, taxi, carga frágil, contrarreloj, chófer. Sin coche propio trabajas de alquiler y cobras el 60 %.
 - **Concesionarios**: cada marca se vende en un sitio del mapa. Hay que ir y parar para comprar o vender.
 - **Ruedas**: se gastan según los kilómetros, la conducción y el terreno. Cinco tipos, que se cambian en el taller.
@@ -53,7 +62,9 @@ Todo se pausa en las sesiones online.
 - **Los talleres no te reconocen**: *Carrera → Servicios* permite usarlos en cualquier sitio.
 - **Ayudar a ajustarlo**: *Carrera → Grabar diagnóstico* guarda un CSV de tres minutos junto a la partida.
 
-## Desarrollo
+## Colaborar
+
+Empieza por [CONTRIBUTING.md](CONTRIBUTING.md): hay tareas para quien programa y para quien no.
 
 Python 3.10 o posterior, sin dependencias.
 
@@ -67,4 +78,11 @@ python -m unittest discover -s tests
 
 `--simular` conduce solo por las carreteras del Eifel y abre en el navegador la misma pantalla que se ve en el juego.
 
-Ideas apuntadas: [docs/IDEAS.md](docs/IDEAS.md). Créditos y licencias: [docs/CREDITOS.md](docs/CREDITOS.md).
+Ideas apuntadas: [docs/IDEAS.md](docs/IDEAS.md). Cambios: [CHANGELOG.md](CHANGELOG.md).
+
+## Licencia
+
+[GPL-3.0](LICENSE), que es la que exigen los datos del mapa. Puedes usarlo, modificarlo y repartirlo si mantienes la
+licencia y el código abierto. Créditos en [docs/CREDITOS.md](docs/CREDITOS.md).
+
+Proyecto de aficionados, sin relación con KUNOS Simulazioni ni con las marcas que aparecen.

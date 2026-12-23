@@ -31,7 +31,8 @@ class Trafico:
                 self.radar_cerca = {"dist": round(d), "limite": c["limite"]}
             if d < 20 and self._reloj > self._enfriar_camara.get(c["id"], 0):
                 self._enfriar_camara[c["id"]] = self._reloj + 30
-                self._medir(m.kmh, c["limite"], "Radar fijo")
+                if not self._medir(m.kmh, c["limite"], "Radar fijo"):
+                    self.e["stats"]["radares_bien"] = self.e["stats"].get("radares_bien", 0) + 1
         if not self.control and self._reloj - self._t_patrullas > R.PATRULLAS_S:
             self._desplegar(m)
         if self.control:

@@ -3,6 +3,19 @@
 DINERO_INICIAL = 5000
 PAGO = 1.4                  # sube o baja de golpe lo que pagan todos los encargos
 PRECIO_LITRO = 1.95
+
+# Coches entre los que se elige al empezar: los cuatro más baratos del catálogo.
+INICIALES = [
+    {"nombre": "Mazda MX-5 NA", "traccion": "Propulsión trasera", "lema": "El divertido",
+     "texto": "Ligero y muy equilibrado. Perdona casi todo y enseña a conducir de verdad."},
+    {"nombre": "Mini Cooper S Mk6", "traccion": "Tracción delantera", "lema": "El pequeño",
+     "texto": "Diminuto y ágil. Se cuela por los pueblos, pero en las rectas largas se queda corto."},
+    {"nombre": "Volkswagen Golf GTI Mk1", "traccion": "Tracción delantera", "lema": "El sensato",
+     "texto": "Noble y fácil de llevar. Vale igual para repartir pan que para una curva rápida."},
+    {"nombre": "Renault 5 GT Turbo", "traccion": "Tracción delantera", "lema": "El nervioso",
+     "texto": "El turbo tarda en despertar y luego empuja de golpe. Para quien se fía de sus manos."},
+]
+USO_INICIAL = 72            # % de desgaste de las ruedas con las que llega
 EXPLORAR_EUR_KM = 40
 EXPLORAR_XP_KM = 12
 KM_PARA_ENCARGOS = 2.5

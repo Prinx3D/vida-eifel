@@ -160,7 +160,8 @@ class Taller:
             self.ofertas = []
 
     def hacer_vender(self, coche):
-        self._mio(coche)
+        if self._mio(coche).get("regalo"):
+            raise Aviso("Es un regalo de Lola: no se vende")
         if self.activo and coche == self.coche:
             raise Aviso("Termina antes el encargo")
         self._exigir("compra", "a un concesionario")

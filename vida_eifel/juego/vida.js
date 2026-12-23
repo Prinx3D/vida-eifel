@@ -18,8 +18,9 @@
     const EN_HUD = L.page === "hud.html";
     const CLAVE = "vidaeifel.salida";
     const TECLAS = ["KeyJ", "KeyK", "KeyU", "KeyO", "F7", "F8"];
-    const PESTANAS = [["encargos", "Encargos"], ["rally", "Rally"], ["garaje", "Garaje"], ["tienda", "Concesionarios"],
-        ["lugares", "Lugares"], ["carnets", "Carnets"], ["mapa", "Mapa"], ["carrera", "Carrera"]];
+    const T = window.VidaEifelTextos;
+    const PESTANAS = [["inicio", "Inicio"], ["encargos", "Encargos"], ["rally", "Rally"], ["garaje", "Garaje"], ["tienda", "Concesionarios"],
+        ["lugares", "Lugares"], ["carnets", "Carnets"], ["mapa", "Mapa"], ["carrera", "Carrera"], ["ayuda", "Ayuda"]];
     const MEDALLAS = ["Sin medalla", "Bronce", "Plata", "Oro"];
     const SERVICIOS = [["taller", "Talleres"], ["concesionario", "Concesionarios"], ["gasolinera", "Gasolineras"], ["otros", "Hoteles y otros"]];
 
@@ -139,7 +140,7 @@
     };
 
     // ------------------------------------------------------------ pantalla de carrera
-    const ui = { tab: "encargos", pag: {}, sub: {}, zoom: 0.08 };
+    const ui = { tab: "inicio", pag: {}, sub: {}, zoom: 0.08, hoja: 0, inicial: null, dificultad: "normal" };
     const paginar = function (id, lista, porPagina, pintar) {
         const total = Math.max(1, Math.ceil(lista.length / porPagina));
         const p = Math.min(ui.pag[id] || 0, total - 1);
@@ -167,7 +168,93 @@
     };
     const enMarcha = function (S) { return Boolean(S.encargo || S.prueba || hud.tarea); };
 
+    // ------------------------------------------------------------ bienvenida
+    const retrato = function () { return el("ve-retrato", "L"); };
+    const habla = function (parrafos, pie) {
+        return el("ve-habla", null, [retrato(), el("ve-habla-texto", null, [el("ve-habla-n", "Lola, mecánica")]
+            .concat(parrafos.map(function (p) { return el("ve-parrafo", p); })).concat(pie || []))]);
+    };
+    const pulsable = function (nodo, alPulsar) {
+        nodo.className += " focusable";
+        nodo.setAttribute("tabindex", "-1");
+        nodo.addEventListener("click", alPulsar);
+        nodo.addEventListener("sn:enter-down", alPulsar);
+        return nodo;
+    };
+    const bienvenida = function (S) {
+        const hojas = T.bienvenida.length + 2, n = Math.min(ui.hoja, hojas - 1);
+        const ir = function (d) { return function () { ui.hoja = n + d; alCambiar(true); }; };
+        const puntos = [];
+        for (let i = 0; i < hojas; i++) { puntos.push(el("ve-punto" + (i === n ? " ve-activo" : ""))); }
+        const H = T.bienvenida[n];
+        let nodos, sigue = boton(n ? "Siguiente" : "Empezar", ir(1), { si: true });
+        if (H) {
+            nodos = [el("ve-grande", H.titulo)];
+            if (H.parrafos) { nodos.push(habla(H.parrafos)); }
+            if (H.tarjetas) {
+                nodos.push(el("ve-tarjetas", null, H.tarjetas.map(function (t) {
+                    return el("ve-tarjeta", null, [el("ve-tarjeta-t", t.titulo), el("ve-parrafo", t.texto)]);
+                })));
+            }
+        } else if (n === hojas - 2) {
+            nodos = [el("ve-grande", "¿Cómo quieres vivirlo?"), nota("Puedes cambiarlo después en Carrera."),
+                el("ve-tarjetas", null, T.dificultades.map(function (d) {
+                    return pulsable(el("ve-tarjeta ve-elegible" + (ui.dificultad === d[0] ? " ve-activo" : ""), null,
+                        [el("ve-tarjeta-t", d[1]), el("ve-parrafo", d[2])]), function () { ui.dificultad = d[0]; alCambiar(true); });
+                }))];
+        } else {
+            nodos = [el("ve-grande", "Elige tu primer coche"),
+                nota("Son los cuatro trastos que Lola tiene en el patio, con las ruedas ya gastadas. Es un regalo, y tendrás que elegir el mismo en el juego."),
+                el("ve-tarjetas", null, S.historia.iniciales.map(function (c) {
+                    return pulsable(el("ve-tarjeta ve-elegible" + (ui.inicial === c.nombre ? " ve-activo" : ""), null,
+                        [el("ve-tarjeta-l", c.lema), el("ve-tarjeta-t", c.nombre), el("ve-tarjeta-d", c.traccion), el("ve-parrafo", c.texto)]),
+                    function () { ui.inicial = c.nombre; alCambiar(true); });
+                }))];
+            sigue = accion(ui.inicial ? "Coger las llaves" : "Elige un coche", "empezar",
+                { coche: ui.inicial, dificultad: ui.dificultad }, { si: true, no: !ui.inicial });
+        }
+        nodos.push(el("ve-hojas", null, [boton("Atrás", ir(-1), { no: n === 0 }), el("ve-puntos", null, puntos), sigue]));
+        return nodos;
+    };
+    const verTema = function (id) { return function () { ui.sub.ayuda = id; ui.tab = "ayuda"; alCambiar(true); }; };
+
     const vistas = {
+        inicio: function (S) {
+            const h = S.historia, fin = h.paso === "fin";
+            const hechos = h.pasos.filter(function (p) { return p.hecho; }).length;
+            const actual = h.pasos.filter(function (p) { return p.id === h.paso; })[0];
+            const b = h.boton;
+            const izq = [titulo(fin ? "El Eifel es tuyo" : "Misión principal: " + actual.titulo)];
+            if (fin && !h.inicial) { izq.push(nota("Elige qué hacer en las pestañas de arriba.")); } else { izq.push(habla([h.texto])); }
+            if (!fin) {
+                izq.push(el("ve-objetivo", null, [el("ve-objetivo-n", "Objetivo"), el("ve-objetivo-t", actual.objetivo),
+                    h.euros ? el("ve-eur", eur(h.euros)) : null]));
+                izq.push(el("ve-linea", null, [
+                    b ? b[1] === "ver" ? boton(b[0], function () { ui.tab = b[2]; alCambiar(true); }, { si: true })
+                        : accion(b[0], b[1], b[2], { si: true, no: enMarcha(S) || !S.mapa.ok }) : null,
+                    h.paso === "volante" ? accion("Elegir otro coche", "otro_coche") : null,
+                    boton("Ver ayuda", verTema("inicio")),
+                    accion("Saltar presentación", "saltar_historia", {}, { confirma: "¿Seguro?" })]));
+            } else {
+                const falta = S.carnet < 4 ? S.carnets[S.carnet + 1] : null;
+                izq.push(titulo("Siguiente meta"));
+                izq.push(nota(falta ? "Consigue: " + falta.nombre + ". " + (falta.tope ? "Podrás conducir coches de hasta " + eur(falta.tope) + "." : "Podrás conducir cualquier coche.")
+                    : "Tienes todos los carnets. Ve a por los oros y llena el garaje."));
+                izq.push(el("ve-linea", null, [boton("Buscar trabajo", function () { ui.tab = "encargos"; alCambiar(true); }, { si: true }),
+                    boton("Ver carnets", function () { ui.tab = "carnets"; alCambiar(true); })]));
+            }
+            return [el("ve-columnas", null, [el("ve-columna ve-ancha", null, izq),
+                el("ve-columna ve-estrecha", null, [titulo(hechos + " de " + h.pasos.length + " lecciones")].concat(h.pasos.map(function (p) {
+                    const c = p.hecho ? " ve-hecho" : p.id === h.paso ? " ve-actual" : "";
+                    return el("ve-paso" + c, null, [el("ve-paso-m"), el("ve-paso-t", p.titulo)]);
+                })))])];
+        },
+        ayuda: function () {
+            const id = ui.sub.ayuda || T.ayuda[0][0];
+            const t = T.ayuda.filter(function (x) { return x[0] === id; })[0];
+            return [titulo("Ayuda"), elegir("ayuda", T.ayuda)].concat(t[2].map(function (x) { return fila(x[0], [x[1]]); }))
+                .concat([accion("Volver a mostrar los consejos", "ver_consejos")]);
+        },
         encargos: function (S) {
             if (hud.tarea) {
                 const t = hud.tarea;
@@ -233,7 +320,7 @@
                             x.taller ? "Daños: reparar cuesta " + eur(x.taller) : "Sin daños"],
                         [x.taller ? accion("Reparar", "reparar", { coche: x.nombre }, { si: true }) : null,
                             boton("Ruedas", function () { ui.sub.ruedas = x.nombre; alCambiar(true); }, { si: x.uso >= 80 }),
-                            accion("Vender " + eur(x.venta), "vender", { coche: x.nombre }, { confirma: "¿Vender?" })]);
+                            x.regalo ? null : accion("Vender " + eur(x.venta), "vender", { coche: x.nombre }, { confirma: "¿Vender?" })]);
                 }));
         },
         tienda: function (S) {
@@ -264,7 +351,7 @@
                 return modo === "otros" ? ["taller", "concesionario", "gasolinera"].indexOf(s.tipo) < 0
                     : s.tipo === modo || (modo === "taller" && (s.taller || s.ruedas));
             }).sort(function (a, b) { return metrosA([a.x, a.z]) - metrosA([b.x, b.z]); });
-            return [titulo("Lugares"), elegir("lugares", SERVICIOS)].concat(paginar("lugares", l, 7, function (s) {
+            return [titulo("Lugares"), elegir("lugares", SERVICIOS)].concat(paginar("lugares", l, 6, function (s) {
                 const que = [s.taller ? "Reparaciones" : null, s.ruedas ? (s.ruedas < 1 ? "Neumáticos con un 15 % de descuento" : "Neumáticos") : null,
                     s.marcas ? "Vende " + (s.marcas[0] === "*" ? "el resto de marcas" : s.marcas.join(", ")) : null].filter(Boolean).join(". ");
                 return fila(s.nombre, [s.pueblo + ", a " + dist(metrosA([s.x, s.z])), que || null],
@@ -320,7 +407,8 @@
                 accion("Pagar", "pagar", {}, { si: true, no: S.dinero < total })]) : nota("Ninguna."),
             titulo("Ajustes"), dif, teclas,
             el("ve-linea", null, [accion(S.libre ? "Servicios: en cualquier sitio" : "Servicios: solo en su lugar", "libre"),
-                accion("Voltear mapa y flecha", "espejo"), accion("Grabar diagnóstico (3 min)", "diagnostico")])];
+                accion("Voltear mapa y flecha", "espejo"), accion("Grabar diagnóstico (3 min)", "diagnostico"),
+                accion("Empezar de cero", "nueva", {}, { confirma: "¿Borrar la carrera?" })])];
         }
     };
 
@@ -382,6 +470,7 @@
             cajaAvisos = null;
         });
 
+        const ver = function (n, si) { const d = si ? "flex" : "none"; if (n.style.display !== d) { n.style.display = d; } };
         let firma = "", nav = null;
         const abrir = function (si) {
             abierta = si;
@@ -409,7 +498,7 @@
             // Repintar cambia el elemento bajo el cursor y se pierden clics: solo si algo cambia.
             const f = JSON.stringify([ui, tecla(), Boolean(mapa), vista ? [ui.tab === "mapa" ? [hud.x, hud.z] : [Math.round(hud.x / 100), Math.round(hud.z / 100)],
                 hud.tarea, S.dinero, S.xp, S.ofertas, S.rally, S.garaje, S.aqui, S.grua, S.grabando, S.multas, S.carnet, S.pruebas,
-                S.mapa.ok, S.libre, S.dificultad, S.coche, S.historial[0]] : 0]);
+                S.historia, S.mapa.ok, S.libre, S.dificultad, S.coche, S.historial[0]] : 0]);
             if (f === firma) { return; }
             firma = f;
             cabecera.innerHTML = ""; pestanas.innerHTML = ""; cuerpo.innerHTML = "";
@@ -418,16 +507,28 @@
                 cabecera.appendChild(el("ve-cab-dato", "Nivel " + S.nivel + ", " + S.carnets[S.carnet].nombre));
                 cabecera.appendChild(el("ve-cab-dinero", eur(S.dinero)));
             }
-            cabecera.appendChild(boton("Cerrar", function () { abrir(false); }));
-            PESTANAS.forEach(function (p) {
+            const nuevo = Boolean(vista) && S.historia.paso === "bienvenida";
+            cabecera.appendChild(boton(nuevo ? "Ahora no" : "Cerrar", function () { abrir(false); }));
+            ver(pestanas, !nuevo);
+            cuerpo.className = "ve-cuerpo" + (nuevo ? " ve-centro" : "");
+            if (!nuevo && ui.hoja) { ui.hoja = 0; ui.inicial = null; ui.tab = "inicio"; }
+            (nuevo ? [] : PESTANAS).forEach(function (p) {
                 const b = boton(p[1], function () { ui.tab = p[0]; pintar(); });
                 b.className = "ve-pestana focusable" + (ui.tab === p[0] ? " ve-activo" : "");
                 pestanas.appendChild(b);
             });
-            const nodos = vista ? vistas[ui.tab](S) : [titulo("Esperando a Vida Eifel"),
+            const nodos = nuevo ? bienvenida(S) : vista ? consejo(S).concat(vistas[ui.tab](S)) : [titulo("Esperando a Vida Eifel"),
                 nota("El programa que lleva la carrera no está en marcha. Arranca solo con Windows: si lo has cerrado, ábrelo otra vez y espera unos segundos.")];
             nodos.forEach(function (n) { if (n) { cuerpo.appendChild(n); } });
             if (nav && nav.refresh) { nav.refresh(); }
+        };
+        const leidos = {};
+        const consejo = function (S) {
+            const id = ui.tab;
+            if (S.historia.consejos.indexOf(id) >= 0) { leidos[id] = false; return []; }
+            if (!T.consejos[id] || leidos[id]) { return []; }
+            return [el("ve-consejo", null, [el("ve-consejo-t", T.consejos[id]),
+                boton("Entendido", function () { leidos[id] = true; pedir("consejo", { id: id }); alCambiar(true); })])];
         };
         alCambiar = function () { firma = ""; pintar(); };
 
@@ -451,12 +552,27 @@
             const panel = me.panel(root, function () {});
             st.quitar.push(function () { panel.stop(); });
         }
+        // ---- Lola habla mientras conduces: una vez por misión y sin tapar la carretera
+        let dialogo = null;
+        const callar = function () { if (dialogo) { if (dialogo.parentNode) { dialogo.parentNode.removeChild(dialogo); } dialogo = null; } };
+        st.quitar.push(callar);
+        const hablar = function () {
+            const M = enLinea() && hud.vivo && !hud.online ? hud.mision : null;
+            if (abierta) { callar(); }
+            if (!M || abierta || me.recall("dialogo", "") === M.id) { return; }
+            me.remember("dialogo", M.id);
+            callar();
+            const n = el("ve-dialogo", null, [habla([M.texto], M.objetivo ? [el("ve-dialogo-o", "Objetivo: " + M.objetivo)] : [])]);
+            document.body.appendChild(n);
+            dialogo = n;
+            setTimeout(function () { if (dialogo === n) { callar(); } }, 15000);
+        };
         const poner = function (n, t) { if (n.textContent !== t) { n.textContent = t; } };
         const clase = function (n, c) { if (n.className !== c) { n.className = c; } };
-        const ver = function (n, si) { const d = si ? "flex" : "none"; if (n.style.display !== d) { n.style.display = d; } };
         const pintarHud = function () {
             const h = hud, on = enLinea();
-            const t = on && h.tarea;
+            const M = on && !h.online && h.mision && h.mision.objetivo ? h.mision : null;
+            const t = on && (h.tarea || (M && { titulo: M.titulo, lineas: [M.objetivo, h.aqui || ""], mal: false, barra: null }));
             ver(W.limite, Boolean(on && h.limite));
             if (on && h.limite) {
                 poner(W.limite, String(h.limite));
@@ -483,11 +599,18 @@
 
         // ---- lectura periódica
         let reloj = 0;
+        // La primera vez, la bienvenida se abre sola en el menú principal.
+        const presentar = function () {
+            if (EN_HUD || L.page === "ingame.html" || abierta || !hud || !enLinea() || !hud.nueva || me.recall("presentado", false)) { return; }
+            me.remember("presentado", true);
+            abrir(true);
+        };
         const ciclo = function () {
             leer("hud.json", function (d) {
                 if (!st.vivo) { return; }
                 if (d && d.t) { hud = d; respuestas(); eventos(); }
-                if (EN_HUD) { pintarHud(); }
+                if (EN_HUD) { pintarHud(); if (hud) { hablar(); } }
+                presentar();
                 const viejo = Date.now() - tEstado > 3000;
                 if (abierta && hud && (viejo || hud.v !== vEstado)) {
                     const v = hud.v;

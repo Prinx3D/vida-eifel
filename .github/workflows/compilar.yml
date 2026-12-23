@@ -5,6 +5,11 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Publicar esta versión como release"
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -55,8 +60,10 @@ jobs:
         with:
           name: VidaEifel-Instalador
           path: dist/VidaEifel-Instalador.exe
-      - if: startsWith(github.ref, 'refs/tags/v')
+      - if: startsWith(github.ref, 'refs/tags/v') || inputs.publicar
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" dist/VidaEifel-Instalador.exe --generate-notes
+        run: |
+          $v = "v" + (python -c "import vida_eifel; print(vida_eifel.__version__)")
+          gh release create $v dist/VidaEifel-Instalador.exe --target $env:GITHUB_SHA --title "Vida Eifel $v" --generate-notes

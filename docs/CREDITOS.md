@@ -30,5 +30,4 @@
 - ace-daily-portal, licencia MIT: la idea de comunicar la interfaz del juego y un programa por medio de ficheros.
 - **Mapa** (`vida_eifel/data/eifel/`): datos de Evo-RP, licencia **GPL-3.0**, con geometría de
   [OpenStreetMap](https://www.openstreetmap.org/copyright), © colaboradores de OpenStreetMap, licencia **ODbL**.
-  Detalles en `LICENCIA.md` de esa carpeta. Mientras el repositorio sea privado no obliga a nada más; para distribuir el
-  mod habría que publicarlo bajo GPL-3.0 o sustituir esos datos por otros propios.
+  Detalles en `LICENCIA.md` de esa carpeta. Por estos datos, todo el proyecto se distribuye bajo GPL-3.0.

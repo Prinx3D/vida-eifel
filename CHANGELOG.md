@@ -1,0 +1,20 @@
+# Cambios
+
+## 0.3.0
+
+- Bienvenida con Lola, explicación del modo y elección de dificultad.
+- Primer coche a elegir entre los cuatro más modestos.
+- Misión principal de siete lecciones, visible en Inicio y en el panel de conducción.
+- Apartado de Ayuda y consejos la primera vez que se abre cada pestaña.
+- Interfaz con la fuente, la escala y los colores del juego.
+- Empezar de cero, guardando copia de la partida anterior.
+- Licencia GPL-3.0, guía para colaborar y plantillas.
+
+## 0.2.0
+
+- Integración en el menú principal, la pausa y la conducción, con un solo instalador.
+- Concesionarios, talleres, ruedas, averías, radares, multas, controles y rallys.
+
+## 0.1.0
+
+- Economía, encargos, carnets, compra de coches y retos de velocidad.
