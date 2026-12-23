@@ -303,6 +303,64 @@ class TestCapitulos(unittest.TestCase):
         self.assertEqual(m.e["historia"]["cap"], "4.4")
         json.dumps(m.vista())
 
+    def test_final_sin_mapa(self):
+        """Del tramo del accidente a la confesión, con un tramo propio y encargos por carreteras descubiertas."""
+        m, _ = carrera("4.5", carnet=3)
+        m.e["mapa"].update(ok=False, fallo=True)
+        self.assertTrue(m.en_cualquier_sitio)
+        m.e["tramos"].append({"id": "p1", "nombre": "Mi tramo 1", "m": 900, "puntos": [[k * 30, 0] for k in range(31)]})
+        m.accion("historia", {})
+        self.assertEqual(m.rally["id"], "p1")
+        correr(m, 50)
+        self.assertEqual(m.e["historia"]["cap"], "5.1")
+        for x in range(0, 3000, 5):             # hace falta carretera descubierta para trazar el viaje
+            m.red.registrar(x, 0, 0, 60)
+        m.red.cortar()
+        m.u = m.m = Muestra(True, 0, 0, coche=MX5)
+        m.accion("historia", {})
+        self.assertTrue(m.activo["historia"])
+        m._completar()
+        m._avanzar_historia()
+        self.assertEqual(m.e["historia"]["cap"], "5.2")
+        m.accion("aportar", {"euros": 100_000})
+        m.accion("historia", {})
+        correr(m, 120)
+        m.accion("hablar", {})
+        self.assertEqual(m.e["historia"]["cap"], "6.1")
+
+    def test_partida_avanzada_de_la_03(self):
+        """Con tramos ya reconocidos, el 2.3 no se atasca, y los premios de nivel no se repiten al recargar."""
+        tramos = eifel().tramos
+        for vistos in (5, len(tramos) - 1, len(tramos)):
+            with tempfile.TemporaryDirectory() as d:
+                (Path(d) / "carrera.json").write_text(json.dumps({
+                    "dinero": 0, "xp": 100 * 10 ** 2, "garaje": {}, "mapa": {"ok": True, "fallo": False, "bien": 0, "total": 0},
+                    "rally": {t["id"]: {"visto": True, "cortado": False, "mejor": None, "puesto": None, "veces": 0}
+                              for t in tramos[:vistos]},
+                    "historia": {"paso": "fin", "inicial": MX5, "consejos": []}}))
+                m = Motor(d)
+                m._avanzar_historia()
+                premios = R.PREMIOS_NIVEL[5] + R.PREMIOS_NIVEL[10]
+                self.assertEqual(m.e["dinero"], premios)
+                m._empezar_paso("2.3")
+                m = Motor(d)
+                m._avanzar_historia()
+                self.assertEqual(m.e["dinero"], premios)
+                for t in tramos[vistos:vistos + 2]:
+                    self.assertEqual(m.e["historia"]["cap"], "2.3")
+                    m._ficha(t["id"])["visto"] = True
+                    m._avanzar_historia()
+                self.assertEqual(m.e["historia"]["cap"], "2.4")
+
+    def test_sin_puntos(self):
+        """Sin puntos no hay clientes fijos, pero la historia sigue."""
+        m, _ = carrera("2.4", carnet=1)
+        m.e["puntos"].update(n=0, retirado=True)
+        with self.assertRaisesRegex(Aviso, "Sin puntos"):
+            m.accion("cliente", {"nombre": "Hilde"})
+        m.accion("historia", {})
+        self.assertEqual(m.activo["nombre"], "Falk")
+
     def test_tramo_del_accidente(self):
         """Siempre hay uno con la curva a la izquierda, aunque el jugador vaya descartando."""
         for signo in (1, -1):
@@ -438,6 +496,29 @@ class TestTemporadas(unittest.TestCase):
         # Aunque se descarten todos los caminos, siempre queda dónde correr.
         for _ in range(12):
             m.accion("cambiar_prueba", {"cual": "liga"})
+
+    def test_liga_a_medias(self):
+        """Se guarda y se recarga entre pruebas, y un camino cortado se cambia sin perder los puntos."""
+        m, _ = carrera("fin")
+        m.accion("temporada", {})
+        m.accion("competir", {"cual": "liga"})
+        correr(m, 130)
+        with tempfile.TemporaryDirectory() as d:
+            m.carpeta = Path(d)
+            m.guardar()
+            n = Motor(d, semilla=2)
+        self.assertEqual(n.e["temporada"], m.e["temporada"])
+        n._controles = lambda *_: None
+        n.tick(m.u, DT)
+        c = n.e["temporada"]["liga"]
+        puntos, corrida, corta = dict(c["puntos"]), dict(c["pruebas"][0]), c["pruebas"][1]["id"]
+        n.accion("competir", {"cual": "liga"})
+        n.accion("tramo_cortado", {"id": corta})        # en plena prueba
+        self.assertIsNone(n.rally)
+        self.assertNotIn(corta, [p["id"] for p in c["pruebas"][1:]])
+        self.assertEqual((c["puntos"], c["pruebas"][0], c["i"]), (puntos, corrida, 1))
+        self.jugar(n, "liga")
+        self.assertEqual(n.e["temporada"]["n"], 2)
 
     def test_sin_mapa(self):
         m, _ = carrera("fin")
