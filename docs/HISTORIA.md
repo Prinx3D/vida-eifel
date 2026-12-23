@@ -542,29 +542,31 @@ siguen sin límite, con rivales al azar y más difíciles.
 
 ## Qué falta por programar
 
+Detalle técnico. El estado de cada capítulo se lleva en la [hoja de ruta](HOJA_DE_RUTA.md).
+
 Ya existen los encargos, los carnets, el reconocimiento de tramos, los rallys y la grabación de tramos propios.
 
-- [ ] Capítulos: guardar el avance, abrirlos por carnet y permitir saltarlos.
-- [ ] Encargos de historia, marcados y repetibles, con frase al recoger y al llegar.
-- [ ] Cuaderno con las páginas recuperadas y los testimonios, para releerlos y ver cuáles faltan.
-- [ ] Aportaciones al taller. Faltan las cantidades.
-- [ ] El parabrisas (1.3) como reparto especial: la carga frágil normal exige el Carnet B.
-- [ ] Krüger fijo en los rallys 3.2 y 3.5, con un tiempo alcanzable. Hoy los cinco rivales salen al azar de ocho.
-- [ ] El viaje de Brandt (4.1) sin exigir un coche de 70.000 €, como piden los encargos VIP.
-- [ ] Zona de búsqueda en el mapa (4.3), que se resuelve al pasar por la entrada del tramo.
-- [ ] Tramo del accidente con una curva cerrada a izquierdas, elegido con los datos del mapa. La zanja y el poste solo
-      existen en el texto.
-- [ ] Duelo contra un solo rival, con revancha.
-- [ ] Opcional: notas de Lola en el panel durante la carrera, calculadas con la forma del camino.
+- Capítulos: guardar el avance, abrirlos por carnet y permitir saltarlos.
+- Encargos de historia, marcados y repetibles, con frase al recoger y al llegar.
+- Cuaderno con las páginas recuperadas y los testimonios, para releerlos y ver cuáles faltan.
+- Aportaciones al taller. Faltan las cantidades.
+- El parabrisas (1.3) como reparto especial: la carga frágil normal exige el Carnet B.
+- Krüger fijo en los rallys 3.2 y 3.5, con un tiempo alcanzable. Hoy los cinco rivales salen al azar de ocho.
+- El viaje de Brandt (4.1) sin exigir un coche de 70.000 €, como piden los encargos VIP.
+- Zona de búsqueda en el mapa (4.3), que se resuelve al pasar por la entrada del tramo.
+- Tramo del accidente con una curva cerrada a izquierdas, elegido con los datos del mapa. La zanja y el poste solo
+  existen en el texto.
+- Duelo contra un solo rival, con revancha.
+- Opcional: notas de Lola en el panel durante la carrera, calculadas con la forma del camino.
 
 Del endgame:
 
-- [ ] Premios por nivel, pagados una sola vez cada uno.
-- [ ] Progreso de la colección y compra de coches trofeo con copa.
-- [ ] Temporadas, clasificación y copas.
-- [ ] Mejoras del taller y medallas por tramo.
-- [ ] Diferencia en directo con el rival en el panel. No hay forma segura conocida de poner rivales de la IA en pista; si
-      aparece, sustituiría a estos tiempos.
+- Premios por nivel, pagados una sola vez cada uno.
+- Progreso de la colección y compra de coches trofeo con copa.
+- Temporadas, clasificación y copas.
+- Mejoras del taller y medallas por tramo.
+- Diferencia en directo con el rival en el panel. No hay forma segura conocida de poner rivales de la IA en pista; si
+  aparece, sustituiría a estos tiempos.
 
 ### Riesgos
 

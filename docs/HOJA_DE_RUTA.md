@@ -62,8 +62,10 @@ Lo primero es arreglar lo que falle en el bloque anterior. Después, ideas que n
 Ideas grandes, o que necesitan que lo anterior esté asentado:
 
 - [ ] ★ Traducir a otros idiomas cuando el modo esté pulido en español.
-- [ ] Más capítulos de la historia: un rival, el taller de Lola en apuros y un duelo final. El guion está en
-      [HISTORIA.md](HISTORIA.md).
+- [ ] Historia completa, con el guion ya escrito en [HISTORIA.md](HISTORIA.md) (cuenta el final):
+  - [ ] Capítulo 1: Quince años de facturas. Va primero, tras corregir lo que falle de la 0.3.
+  - [ ] Capítulos 2 a 5 y epílogo. Esperan a confirmar el mapa y los caminos de tierra.
+  - [ ] Endgame: colección de coches, premios por nivel, temporadas y copas.
 - [ ] Retratos y voz para los personajes.
 - [ ] Persecución: si te saltas un control, orden de búsqueda y tiempo para despistarla.
 - [ ] Festival: calendario de eventos por estaciones, con copas de rally y asfalto.
