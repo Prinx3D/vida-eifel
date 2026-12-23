@@ -5,7 +5,7 @@ estilo, los demás retratos repiten los párrafos *Composition*, *Style*, *Light
 
 Todos los retratos usan el mismo recorte: cuadrado de 720 px desde (160, 45), reducido a 256 px. Los capítulos, 1280 × 720.
 
-Pendientes de repetir, sin versión para el juego: `weber`, `cap2` y `cap3`.
+Pendiente de repetir, sin versión para el juego: `cap2`.
 
 ## Lola
 
