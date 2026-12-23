@@ -62,7 +62,8 @@ Lo primero es arreglar lo que falle en el bloque anterior. Después, ideas que n
 Ideas grandes, o que necesitan que lo anterior esté asentado:
 
 - [ ] ★ Traducir a otros idiomas cuando el modo esté pulido en español.
-- [ ] Más capítulos de la historia: un rival, el taller de Lola en apuros y una copa final.
+- [ ] Más capítulos de la historia: un rival, el taller de Lola en apuros y un duelo final. El guion está en
+      [HISTORIA.md](HISTORIA.md).
 - [ ] Retratos y voz para los personajes.
 - [ ] Persecución: si te saltas un control, orden de búsqueda y tiempo para despistarla.
 - [ ] Festival: calendario de eventos por estaciones, con copas de rally y asfalto.
