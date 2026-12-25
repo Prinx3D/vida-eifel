@@ -66,7 +66,7 @@ class TestGasolina(unittest.TestCase):
         m.accion("grua", {})
         self.assertEqual(m.e["garaje"][MX5]["deposito"], R.GRUA_LITROS)
         parado(m, g["x"], g["z"])
-        self.assertEqual(m.hud()["aqui"], g["nombre"])
+        self.assertEqual(m.hud()["aqui"], g["nombre"] + ": gasolina")
         m.accion("repostar", {"coche": MX5})
 
     def test_sin_dinero_llena_lo_que_puede(self):

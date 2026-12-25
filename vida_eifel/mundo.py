@@ -74,6 +74,8 @@ class Mundo:
     def ofrece(self, s: dict, servicio: str) -> bool:
         if servicio == "gasolinera":
             return s["tipo"] == servicio
+        if servicio == "taxi":
+            return s["tipo"] == "encuentro"
         return bool(s.get("marcas" if servicio == "compra" else servicio))
 
     def mas_cerca(self, x, z, servicio: str) -> dict:

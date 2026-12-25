@@ -29,7 +29,7 @@ class Taller:
         return min(cerca, key=lambda s: math.hypot(s["x"] - u.x, s["z"] - u.z), default=None)
 
     def _exigir(self, servicio, donde):
-        if self.en_cualquier_sitio:
+        if self.en_cualquier_sitio or (self.en_garaje and servicio in ("taller", "ruedas")):
             return {}
         s = self.sitio(servicio)
         if s is None:
@@ -43,9 +43,9 @@ class Taller:
         antes = propio["ruedas"]["uso"]
         ahora = antes + avance / 1000 * 100 / n["vida"] * suelo * (1 + (max(0.0, self.g - 0.3) * 3) ** 2)
         propio["ruedas"]["uso"] = min(120.0, ahora)
-        for tope, texto in ((60, "Ruedas al 60 % de desgaste"),
-                            (R.USO_ILEGAL, "Ruedas por debajo del dibujo legal: si te para la policía, multa"),
-                            (R.USO_MAXIMO, "Ruedas acabadas: nadie te contrata hasta que las cambies")):
+        for tope, texto in ((60, "Ruedas al 40 %: ve pensando en cambiarlas"),
+                            (R.USO_ILEGAL, f"Ruedas al {100 - R.USO_ILEGAL} %, el límite legal: si te para la policía, multa"),
+                            (R.USO_MAXIMO, "Ruedas al 0 %: nadie te contrata hasta que las cambies")):
             if antes < tope <= ahora:
                 self.avisar(texto, "mal")
 
@@ -101,7 +101,7 @@ class Taller:
 
     def _aqui(self, coche):
         """En el taller se atiende el coche en el que has venido."""
-        if not self.en_cualquier_sitio and coche != self.coche:
+        if not self.en_cualquier_sitio and not self.en_garaje and coche != self.coche:
             raise Aviso("Trae ese coche al taller")
 
     def _pagar(self, euros, concepto):

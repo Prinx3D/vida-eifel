@@ -8,7 +8,7 @@
 // Doble mínimo del cargador: la misma vida.js funciona aquí y dentro del juego.
 (function () {
     "use strict";
-    var pagina = (location.search.match(/pagina=([a-z]+)/) || [0, "hud"])[1] + ".html";
+    var pagina = (location.search.match(/pagina=([a-z-]+)/) || [0, "hud"])[1] + ".html";
     var boton = function (o) { var b = document.createElement("div"); b.className = "boton-juego"; b.textContent = o.label; b.onclick = o.onPress; return b; };
     var hechas = {};
     window.ACEUIAppLoader = {

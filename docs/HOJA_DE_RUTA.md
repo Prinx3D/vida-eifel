@@ -2,15 +2,15 @@
 
 Qué hay, qué falta por confirmar y hacia dónde va Vida Eifel. No lleva fechas: es un orden, no una promesa.
 
-> **La 0.3 ya se ha probado dentro del juego y, en general, funciona.** Falta confirmarla punto por punto. *Hecho*
-> significa que está programado y probado con el simulador, la vista previa y el código del cargador de apps; la 0.4
-> todavía no se ha probado en Assetto Corsa EVO.
+> **La 0.4 ya se ha probado dentro del juego: funciona, con fallos que corrige la 0.4.1.** *Hecho* significa que está
+> programado y probado con el simulador, la vista previa y el código del cargador de apps; la 0.4.1 todavía no se ha
+> probado en Assetto Corsa EVO.
 
 Las ideas marcadas con ★ son las pedidas para el modo; el resto son propuestas.
 
 ## Hecho
 
-Programado. Lo de la 0.4, **sin probar en el juego real**.
+Programado. Lo de la 0.4.1, **sin probar en el juego real**.
 
 - [x] 0.1: economía, encargos, pruebas de carnet, compra de coches, progresión y retos de velocidad.
 - [x] 0.2: integrado en los menús del juego con un solo instalador.
@@ -34,6 +34,10 @@ Programado. Lo de la 0.4, **sin probar en el juego real**.
 - [x] 0.4: historia, capítulos 1 a 5 y epílogo, con el guion de [HISTORIA.md](HISTORIA.md) (cuenta el final).
 - [x] 0.4: historia, clientes con nombre y reputación, cuaderno de tramos y mejoras del taller de Lola.
 - [x] 0.4: historia, rivales que recuerdan los resultados, temporadas, festival, colección y premios por nivel.
+- [x] 0.4.1: panel lateral translúcido, carrera opcional con pausa y dinero siempre a la vista.
+- [x] 0.4.1: encargos solo entre lugares con nombre, camino dibujado en el mapa y taller más cercano en el panel.
+- [x] 0.4.1: paradas de taxi en los puntos de encuentro.
+- [x] 0.4.1: ruedas de 100 a 0 %, y explorar paga menos.
 
 Hecho y comprobado, porque no depende del juego:
 
@@ -48,6 +52,9 @@ Aquí es donde más ayuda hace falta. Si pruebas algo, funcione o no,
 
 - [ ] El instalador deja el modo listo en un PC con el juego. En Windows sin el juego ya pasa la prueba automática.
 - [ ] El botón **VIDA EIFEL** aparece en el menú principal y en el de pausa.
+- [ ] El botón **VIDA EIFEL: RUEDAS Y TALLER** aparece en el garaje del juego.
+- [ ] En un circuito el panel desaparece y la carrera se para.
+- [ ] Se puede entrar y parar en los 13 puntos de encuentro, y salen clientes.
 - [ ] La tecla J abre la carrera y no choca con otra.
 - [ ] El panel de conducción se actualiza sin tirones.
 - [ ] El mapa coincide: tras conducir un poco sale el aviso «Situado en el mapa».
@@ -86,7 +93,8 @@ Dependen de encontrar una forma segura de hacerlo en el juego, que hoy no conoce
       de colocar objetos o coches en el free roam.
 - [ ] ★ Que el neumático elegido y su desgaste cambien el agarre real del coche.
 - [ ] ★ Rivales en pista en las carreras off-road, además de sus tiempos.
-- [ ] GPS del propio juego para llevarte al destino.
+- [ ] ★ Que la ruta salga también en el mapa y el GPS del propio juego (hoy, en el mapa del modo y en la flecha).
+- [ ] ★ Más tráfico. La cantidad la decide el juego y se elige en las opciones del free roam.
 
 ## Quién lleva cada parte
 

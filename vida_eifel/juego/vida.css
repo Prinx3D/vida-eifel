@@ -3,29 +3,31 @@
  * sus colores (la pantalla mide siempre 67.5rem de alto): panel #2f3132, control #151717, foco #bd0000, selección blanca con texto negro, apagado #adb8b8.
  */
 .ve-pantalla, .ve-avisos, .ve-hud, .ve-entrada { font-family: rajdhani, sans-serif; font-weight: 500; color: #ffffff; }
-.ve-entrada { position: absolute; left: 2rem; bottom: 6rem; width: 18rem; display: flex; z-index: 900; }
+.ve-entrada { position: absolute; left: 2rem; bottom: 6rem; width: 26rem; display: flex; z-index: 900; }
 
-.ve-pantalla { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2000; display: none; flex-direction: column; background-color: rgba(21, 23, 23, 0.96); pointer-events: auto; }
-.ve-cabecera { display: flex; flex-direction: row; align-items: center; padding: 1.2rem 3rem; background-color: #0e1010; border-bottom: 0.2rem solid #bd0000; }
-.ve-marca { font-size: 2rem; font-weight: 700; letter-spacing: 0.1rem; flex-grow: 1; }
-.ve-cab-dato { font-size: 1.2rem; color: #adb8b8; margin-right: 2rem; }
-.ve-cab-dinero { font-size: 1.7rem; font-weight: 700; margin-right: 2rem; }
-.ve-pestanas { display: flex; flex-direction: row; padding: 0 3rem; background-color: #0e1010; }
-.ve-pestana { padding: 0.9rem 1.4rem; font-size: 1.2rem; font-weight: 600; color: #adb8b8; cursor: pointer; border-bottom: 0.25rem solid #0e1010; }
+/* Panel lateral: ocupa media pantalla, deja ver el juego y no tapa el panel de conducción. */
+.ve-pantalla { position: absolute; right: 0; top: 0; width: 60rem; height: 100%; z-index: 2000; display: none; flex-direction: column; background-color: rgba(21, 23, 23, 0.72); border-left: 0.2rem solid #bd0000; box-sizing: border-box; pointer-events: auto; }
+.ve-cabecera { display: flex; flex-direction: row; align-items: center; padding: 0.8rem 1.6rem; background-color: rgba(14, 16, 16, 0.92); }
+.ve-marca { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.1rem; flex-grow: 1; }
+.ve-cab-dato { font-size: 1.05rem; color: #adb8b8; margin-right: 1.4rem; }
+.ve-cab-dinero { font-size: 1.4rem; font-weight: 700; margin-right: 1.4rem; }
+.ve-cabecera .ve-boton { align-self: center; margin-right: 0; margin-left: 0.5rem; }
+.ve-pestanas { display: flex; flex-direction: column; padding: 0 1rem; background-color: rgba(14, 16, 16, 0.92); border-bottom: 1px solid #454a4b; }
+.ve-pestanas-f { display: flex; flex-direction: row; }
+.ve-pestana { padding: 0.45rem 0.9rem; font-size: 1.1rem; font-weight: 600; color: #adb8b8; cursor: pointer; border-bottom: 0.2rem solid rgba(14, 16, 16, 0); }
 .ve-pestana:hover { color: #ffffff; background-color: #2f3132; }
-.ve-pestana.ve-activo { color: #ffffff; border-bottom: 0.25rem solid #bd0000; }
-.ve-cuerpo { display: flex; flex-direction: column; flex-grow: 1; padding: 1.4rem 3rem; }
+.ve-pestana.ve-activo { color: #ffffff; border-bottom: 0.2rem solid #bd0000; }
+.ve-cuerpo { display: flex; flex-direction: column; flex-grow: 1; padding: 1rem 1.6rem; }
 
-.ve-cuerpo.ve-centro { justify-content: center; padding: 0 10rem 8rem 10rem; }
-.ve-centro .ve-grande { font-size: 3.4rem; }
-.ve-centro .ve-nota { font-size: 1.4rem; line-height: 2rem; }
-.ve-centro .ve-parrafo { font-size: 1.5rem; line-height: 2.1rem; }
-.ve-centro .ve-tarjeta { min-height: 14rem; }
-.ve-centro .ve-tarjeta-t { font-size: 2rem; }
+.ve-cuerpo.ve-centro { justify-content: center; padding: 0 2.4rem 3rem 2.4rem; }
+.ve-centro .ve-grande { font-size: 2.6rem; }
+.ve-centro .ve-nota { font-size: 1.25rem; line-height: 1.7rem; }
+.ve-centro .ve-parrafo { font-size: 1.35rem; line-height: 1.85rem; }
+.ve-centro .ve-tarjeta-t { font-size: 1.6rem; }
 
 .ve-titulo { font-size: 1.5rem; font-weight: 700; margin-top: 0.4rem; margin-bottom: 0.6rem; }
 .ve-nota { font-size: 1.1rem; line-height: 1.5rem; color: #adb8b8; margin-bottom: 0.7rem; }
-.ve-fila { display: flex; flex-direction: row; align-items: center; padding: 0.7rem 1.2rem; margin-bottom: 0.5rem; background-color: #2f3132; }
+.ve-fila { display: flex; flex-direction: row; align-items: center; padding: 0.7rem 1.2rem; margin-bottom: 0.5rem; background-color: rgba(47, 49, 50, 0.9); }
 .ve-fila-texto { display: flex; flex-direction: column; flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
 .ve-fila-titulo { font-size: 1.3rem; font-weight: 700; }
 .ve-fila-linea { font-size: 1.1rem; line-height: 1.5rem; color: #adb8b8; }
@@ -53,11 +55,14 @@
 .ve-barra-i.ve-mal { background-color: #ff5a4a; }
 .ve-medalla { font-size: 1.1rem; font-weight: 600; color: #adb8b8; }
 .ve-m1 { color: #d9935a; } .ve-m2 { color: #d5dcdc; } .ve-m3 { color: #ffdb4a; }
-.ve-columnas { display: flex; flex-direction: row; }
-.ve-columna { display: flex; flex-direction: column; width: 48%; margin-right: 2%; }
+.ve-columnas { display: flex; flex-direction: column; }
+.ve-columna { display: flex; flex-direction: column; }
+.ve-pareja { display: flex; flex-direction: row; }
+.ve-pareja .ve-columna { width: 49%; margin-right: 1%; }
+.ve-subs { display: flex; flex-direction: column; }
 .ve-dato { display: flex; flex-direction: row; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #3a3f3f; font-size: 1.1rem; }
 .ve-dato-n { font-size: 1.1rem; color: #adb8b8; margin-right: 1rem; }
-.ve-mapa { width: 100%; height: 56vh; }
+.ve-mapa { width: 100%; height: 45rem; }
 
 .ve-avisos { position: absolute; right: 3rem; bottom: 2rem; width: 30rem; display: flex; flex-direction: column; z-index: 3000; pointer-events: none; }
 .ve-avisos-hud { right: auto; left: 50%; margin-left: -15rem; top: 9rem; bottom: auto; }
@@ -66,6 +71,8 @@
 .ve-aviso-mal { border-left: 0.3rem solid #ff5a4a; }
 
 .ve-hud { position: absolute; left: 2rem; top: 14rem; width: 27rem; display: flex; flex-direction: column; padding: 0.9rem 1rem; background-color: rgba(14, 16, 16, 0.86); border-left: 0.25rem solid #bd0000; pointer-events: auto; }
+.ve-h-dinero { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.4rem; }
+.ve-h-taller { font-size: 1.05rem; line-height: 1.4rem; font-weight: 600; color: #ffdb4a; margin-top: 0.4rem; }
 .ve-h-arriba { display: flex; flex-direction: row; align-items: center; }
 .ve-limite { display: flex; align-items: center; justify-content: center; width: 3.6rem; height: 3.6rem; margin-right: 0.9rem; flex-shrink: 0; border: 0.4rem solid #d40000; border-radius: 1.8rem; background-color: #ffffff; color: #111111; font-size: 1.4rem; font-weight: 700; box-sizing: border-box; }
 .ve-limite.ve-exceso { background-color: #d40000; color: #ffffff; }
@@ -85,29 +92,28 @@
 .ve-habla-texto { display: flex; flex-direction: column; flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
 .ve-habla-n { font-size: 1.1rem; font-weight: 600; color: #adb8b8; margin-bottom: 0.3rem; }
 .ve-parrafo { font-size: 1.3rem; line-height: 1.8rem; margin-bottom: 0.6rem; }
-.ve-tarjetas { display: flex; flex-direction: row; align-items: stretch; margin-top: 1rem; margin-bottom: 1rem; }
-.ve-tarjeta { display: flex; flex-direction: column; flex-grow: 1; flex-shrink: 1; flex-basis: 0; padding: 1.6rem; margin-right: 1rem; background-color: #2f3132; border-top: 0.25rem solid #2f3132; }
-.ve-tarjeta:last-child { margin-right: 0; }
+.ve-tarjetas { display: flex; flex-direction: column; align-items: stretch; margin-top: 1rem; margin-bottom: 1rem; }
+.ve-tarjeta { display: flex; flex-direction: column; padding: 0.9rem 1.2rem; margin-bottom: 0.7rem; background-color: rgba(47, 49, 50, 0.9); border-left: 0.25rem solid #2f3132; }
 .ve-tarjeta-t { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.5rem; }
 .ve-tarjeta-l { font-size: 1.1rem; color: #adb8b8; }
 .ve-tarjeta-d { font-size: 1.1rem; color: #adb8b8; margin-bottom: 0.8rem; }
 .ve-elegible { cursor: pointer; }
-.ve-elegible:hover, .ve-elegible:focus { border-top: 0.25rem solid #bd0000; background-color: #3a3d3e; }
-.ve-elegible.ve-activo { background-color: #ffffff; color: #000000; border-top: 0.25rem solid #bd0000; }
+.ve-elegible:hover, .ve-elegible:focus { border-left: 0.25rem solid #bd0000; background-color: #3a3d3e; }
+.ve-elegible.ve-activo { background-color: #ffffff; color: #000000; border-left: 0.25rem solid #bd0000; }
 .ve-elegible.ve-activo .ve-tarjeta-l, .ve-elegible.ve-activo .ve-tarjeta-d { color: #454a4b; }
 .ve-hojas { display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-top: 1rem; }
 .ve-hojas .ve-boton { align-self: center; margin-right: 0; padding: 0.8rem 2.4rem; font-size: 1.3rem; }
 .ve-puntos { display: flex; flex-direction: row; }
 .ve-punto { width: 2.4rem; height: 0.3rem; margin: 0 0.3rem; background-color: #454a4b; }
 .ve-punto.ve-activo { background-color: #ffffff; }
-.ve-ancha { width: 66%; margin-right: 3%; }
-.ve-estrecha { width: 31%; margin-right: 0; }
 .ve-objetivo { display: flex; flex-direction: row; align-items: center; padding: 1rem 1.6rem; margin-bottom: 1rem; background-color: #2f3132; border-left: 0.3rem solid #bd0000; }
 .ve-objetivo-n { font-size: 1.1rem; color: #adb8b8; margin-right: 1.2rem; }
 .ve-objetivo-t { font-size: 1.4rem; font-weight: 600; flex-grow: 1; }
 .ve-paso { display: flex; flex-direction: row; align-items: center; padding: 0.7rem 1rem; margin-bottom: 0.3rem; background-color: #232526; color: #adb8b8; }
 .ve-paso-m { width: 0.8rem; height: 0.8rem; margin-right: 1rem; background-color: #454a4b; }
 .ve-paso-t { font-size: 1.2rem; }
+.ve-pareja .ve-paso { padding: 0.35rem 0.8rem; margin-bottom: 0.2rem; }
+.ve-pareja .ve-paso-t { font-size: 1.1rem; }
 .ve-paso.ve-hecho .ve-paso-m { background-color: #5fd98f; }
 .ve-paso.ve-actual { background-color: #ffffff; color: #000000; }
 .ve-paso.ve-actual .ve-paso-m { background-color: #bd0000; }
@@ -120,7 +126,7 @@
 
 /* Historia: narración y un color por personaje */
 .ve-narra { font-size: 1.3rem; line-height: 1.8rem; padding: 1.2rem 1.6rem; margin-bottom: 1rem; color: #d5dcdc; background-color: rgba(14, 16, 16, 0.86); border-left: 0.3rem solid #adb8b8; }
-.ve-centro .ve-narra { font-size: 1.5rem; line-height: 2.1rem; }
+.ve-centro .ve-narra { font-size: 1.35rem; line-height: 1.85rem; }
 .ve-r-k { background-color: #5c6466; } .ve-r-h { background-color: #3f7d4e; } .ve-r-f { background-color: #8a6a1f; }
 .ve-r-m { background-color: #2f6690; } .ve-r-b { background-color: #6a4a86; } .ve-r-w, .ve-r-o, .ve-r-s, .ve-r-n { background-color: #7a4a2f; }
 .ve-ancha .ve-habla { padding: 1rem 1.4rem; }

@@ -3,7 +3,9 @@
  *   menu.html    botón en el menú principal
  *   ingame.html  botón en el menú de pausa
  *   hud.html     panel de conducción y atajo de teclado
- * Las tres abren la misma pantalla de carrera.
+ *   el garaje     botón propio; ahí también se atiende el coche. No se sabe con seguridad en qué página
+ *                 vive, así que la app se carga en todas y en las demás no hace nada
+ * Todas abren el mismo panel lateral.
  *
  * Esta app no decide nada: pinta hud.json y estado.json, que escribe el programa, y le manda
  * peticiones por el almacén del juego (ver vida_eifel/puente.py).
@@ -16,13 +18,20 @@
     const L = window.ACEUIAppLoader;
     const me = L.app("vidaeifel");
     const EN_HUD = L.page === "hud.html";
+    const CONOCIDA = ["hud.html", "ingame.html", "menu.html"].indexOf(L.page) >= 0;
+    const GARAJE = ["ks-page-garage-freeroam", "ks-garage-freeroam", "garage-freeroam", "#garage-freeroam", ".garage-freeroam"].join(", ");
+    const enGaraje = function () {
+        if (L.page.indexOf("garage") >= 0 || String(location.href).indexOf("garage-freeroam") >= 0) { return true; }
+        const n = document.querySelector(GARAJE);
+        return Boolean(n && n.getBoundingClientRect().width > 0);
+    };
     const CLAVE = "vidaeifel.salida";
     const TECLAS = ["KeyJ", "KeyK", "KeyU", "KeyO", "F7", "F8"];
     const T = window.VidaEifelTextos;
     const PESTANAS = [["inicio", "Inicio"], ["encargos", "Encargos"], ["rally", "Rally"], ["garaje", "Garaje"], ["tienda", "Concesionarios"],
         ["lugares", "Lugares"], ["carnets", "Carnets"], ["mapa", "Mapa"], ["carrera", "Carrera"], ["ayuda", "Ayuda"]];
     const MEDALLAS = ["Sin medalla", "Bronce", "Plata", "Oro"];
-    const SERVICIOS = [["taller", "Talleres"], ["concesionario", "Concesionarios"], ["gasolinera", "Gasolineras"], ["otros", "Hoteles y otros"]];
+    const SERVICIOS = [["taller", "Talleres"], ["concesionario", "Concesionarios"], ["gasolinera", "Gasolineras"], ["encuentro", "Paradas de taxi"], ["otros", "Hoteles y otros"]];
 
     // ------------------------------------------------------------ utilidades
     const el = function (clase, texto, hijos) {
@@ -60,14 +69,15 @@
             return { id: p.id, t: p.t, accion: p.accion, datos: p.datos };
         }) });
     };
-    const pedir = function (accion, datos) {
+    const pedir = function (accion, datos, callado) {
         if (!enLinea()) { avisar("Vida Eifel no responde. Reinicia el juego o vuelve a instalarlo", "mal"); return; }
         cuenta += 1;
         const p = { id: Date.now() + "-" + cuenta, t: Date.now(), accion: accion, datos: datos || {} };
+        if (enGaraje()) { p.datos.en_garaje = true; }
         pendientes.push(p);
         if (!guardarSalida()) {
             pendientes = pendientes.filter(function (q) { return q !== p; });
-            avisar("El juego aún no está listo: inténtalo en un momento", "mal");
+            if (!callado) { avisar("El juego aún no está listo: inténtalo en un momento", "mal"); }
         }
     };
     const respuestas = function () {
@@ -152,13 +162,15 @@
         }
         return nodos;
     };
-    const elegir = function (id, opciones) {
-        const actual = ui.sub[id] || opciones[0][0];
-        return el("ve-sub", null, opciones.map(function (o) {
+    const elegir = function (id, opciones, defecto) {
+        const actual = ui.sub[id] || defecto || opciones[0][0];
+        const botones = opciones.map(function (o) {
             const b = boton(o[1], function () { ui.sub[id] = o[0]; ui.pag[id] = 0; alCambiar(true); });
             if (o[0] === actual) { b.className += " ve-activo"; }
             return b;
-        }));
+        });
+        const fila1 = botones.length > 5 ? Math.ceil(botones.length / 2) : botones.length;     // en el panel no caben más
+        return el("ve-subs", null, [el("ve-sub", null, botones.slice(0, fila1))].concat(fila1 < botones.length ? [el("ve-sub", null, botones.slice(fila1))] : []));
     };
     const metrosA = function (p) { return Math.hypot(p[0] - hud.x, p[1] - hud.z); };
     const sitio = function (id) {
@@ -269,10 +281,11 @@
             if (S.online) { return cab.concat([nota("La carrera está en pausa en las sesiones online.")]); }
             if (!S.coche) { return cab.concat([nota("Entra en el free roam y conduce un momento.")]); }
             if (!S.permitido) { return cab.concat([nota("Tu carnet no cubre el " + S.coche + ". Coge otro más modesto o sube de carnet.")]); }
-            if (!S.mapa.ok) { cab.push(nota("Situándote en el mapa: conduce alrededor de un kilómetro por carretera.")); }
+            if (!S.mapa.ok && !S.mapa.fallo) { return cab.concat([nota("Situándote en el mapa: conduce alrededor de un kilómetro por carretera y aparecerán los encargos.")]); }
             if (!S.ofertas.length) { return cab.concat([nota("Buscando clientes. Conduce un poco más.")]); }
+            if (S.ofertas[0].parada) { cab.push(nota("Estás en la parada de taxis de " + S.ofertas[0].parada + ": los tres primeros viajes salen de aquí y no necesitas carnet para el taxi normal.")); }
             return cab.concat(paginar("encargos", S.ofertas, 5, function (o) {
-                return fila(o.nombre, [o.texto, o.lugares, num(o.km) + " km. Recogida a " + num(o.a_recogida) + " km" +
+                return fila(o.nombre, [o.texto, o.lugares, num(o.km) + " km. " + (o.parada && !o.a_recogida ? "Te espera aquí" : "Recogida a " + num(o.a_recogida) + " km") +
                     (o.marcas ? ". Oro en " + num(o.marcas[2]) + " s" : ". Tiempo " + minutos(o.limite))],
                 [el("ve-eur", eur(o.pago)), accion("Aceptar", "aceptar", { id: o.id }, { si: true })]);
             })).concat([accion("Buscar otros", "renovar")]);
@@ -298,7 +311,7 @@
             }));
         },
         garaje: function (S) {
-            const donde = S.aqui ? "Estás en " + S.aqui.nombre + "." : "Las reparaciones y las ruedas se hacen parado en un taller.";
+            const donde = enGaraje() ? "Estás en el garaje: aquí puedes reparar y cambiar las ruedas de la carrera." : S.aqui ? "Estás en " + S.aqui.nombre + "." : "Las reparaciones y las ruedas se hacen parado en un taller.";
             const modo = ui.sub.garaje || "coches";
             const sub = elegir("garaje", [["coches", "Coches"], ["seguros", "Seguros"], ["plazas", "Garajes"]]);
             if (modo !== "coches") { return [titulo("Tu garaje"), sub].concat(vistas.garaje_sub(S, modo)); }
@@ -308,7 +321,7 @@
             const ruedas = ui.sub.ruedas;
             const c = S.garaje.filter(function (x) { return x.nombre === ruedas; })[0];
             if (c) {
-                return [titulo("Neumáticos para " + c.nombre), nota("Montas " + c.ruedas + ", con un " + c.uso + " % de desgaste. " + donde)]
+                return [titulo("Neumáticos para " + c.nombre), nota("Montas " + c.ruedas + " al " + c.vida + " %. " + donde)]
                     .concat(Object.keys(S.neumaticos).map(function (k) {
                         const n = S.neumaticos[k];
                         return fila(n.nombre, [n.texto + " Vida aproximada: " + n.vida + " km."],
@@ -322,11 +335,11 @@
                 .concat(paginar("garaje", S.garaje, 4, function (x) {
                     return fila(x.nombre + (x.nombre === S.coche ? " (lo conduces)" : ""),
                         [miles(x.km) + " km contigo" + (x.km0 ? ", y " + miles(x.km0) + " de antes" : "") + ". Depósito: " + x.deposito + " litros",
-                            "Ruedas: " + x.ruedas + ", " + x.uso + " % gastadas. " + (x.sed ? "Motor cascado. " : "") + (x.taller ? "Reparar cuesta " + eur(x.taller) : "Sin daños")],
+                            "Ruedas: " + x.ruedas + ", al " + x.vida + " %. " + (x.sed ? "Motor cascado. " : "") + (x.taller ? "Reparar cuesta " + eur(x.taller) : "Sin daños")],
                         [x.taller ? accion("Reparar", "reparar", { coche: x.nombre }, { si: true }) : null,
                             (S.libre || S.mapa.fallo || (S.aqui && S.aqui.tipo === "gasolinera")) && x.lleno > 1
                                 ? accion("Llenar " + eur(x.lleno), "repostar", { coche: x.nombre }, { si: true }) : null,
-                            boton("Ruedas", function () { ui.sub.ruedas = x.nombre; alCambiar(true); }, { si: x.uso >= 80 }),
+                            boton("Cambiar ruedas", function () { ui.sub.ruedas = x.nombre; alCambiar(true); }, { si: x.vida <= 20 }),
                             x.regalo ? null : accion("Vender " + eur(x.venta), "vender", { coche: x.nombre }, { confirma: "¿Vender?" })]);
                 }));
         },
@@ -357,7 +370,7 @@
         lugares: function (S) {
             const modo = ui.sub.lugares || "taller";
             const l = ((mapa && mapa.sitios) || []).filter(function (s) {
-                return modo === "otros" ? ["taller", "concesionario", "gasolinera"].indexOf(s.tipo) < 0
+                return modo === "otros" ? ["taller", "concesionario", "gasolinera", "encuentro"].indexOf(s.tipo) < 0
                     : s.tipo === modo || (modo === "taller" && (s.taller || s.ruedas));
             }).sort(function (a, b) { return metrosA([a.x, a.z]) - metrosA([b.x, b.z]); });
             return [titulo("Lugares"), elegir("lugares", SERVICIOS)].concat(paginar("lugares", l, 6, function (s) {
@@ -371,9 +384,7 @@
             const n = ui.sub.carnets || String(Math.min(4, S.carnet + 1));
             const c = S.carnets[Number(n)];
             const abierto = Number(n) <= S.carnet + 1;
-            const sub = elegir("carnets", S.carnets.slice(1).map(function (x, i) { return [String(i + 1), x.nombre]; }));
-            sub.childNodes[0].className = sub.childNodes[0].className.replace(" ve-activo", "");
-            sub.childNodes[Number(n) - 1].className += " ve-activo";
+            const sub = elegir("carnets", S.carnets.slice(1).map(function (x, i) { return [String(i + 1), x.nombre]; }), n);
             return [titulo("Carnets"), sub,
                 nota((c.tope ? "Coches de hasta " + eur(c.tope) + ". " : "Cualquier coche. ") + (Number(n) <= S.carnet ? "Conseguido."
                     : abierto ? "Consigue al menos bronce en las tres pruebas." : "Se abre con el carnet anterior.")), vistas.puntos(S)]
@@ -390,7 +401,7 @@
             setTimeout(function () { dibujar(c); }, 0);
             const z = function (k) { return function () { ui.zoom = Math.max(0.03, Math.min(0.6, ui.zoom * k)); alCambiar(true); }; };
             return [el("ve-linea", null, [boton("Acercar", z(1.6)), boton("Alejar", z(1 / 1.6)),
-                el("ve-nota", "Amarillo: destino. Rojo: radar. Azul: taller. Verde: concesionario. Naranja: gasolinera. Morado: zona de velocidad.")]), c];
+                el("ve-nota", "Amarillo: destino. Rojo: radar. Azul: taller. Verde: concesionario. Naranja: gasolinera. Turquesa: parada de taxis. Morado: zona de velocidad.")]), c];
         },
         carrera: function (S) {
             const t = S.stats;
@@ -406,17 +417,18 @@
                 if (tecla() === k) { b.className += " ve-activo"; }
                 return b;
             })));
-            return [el("ve-columnas", null, [
+            const sub = elegir("carrera", [["numeros", "Tus números"], ["ajustes", "Ajustes"]]);
+            if (ui.sub.carrera !== "ajustes") { return [sub, el("ve-columnas", null, [
                 el("ve-columna", null, [titulo("Tu carrera"), dato("Nivel", S.nivel + " (" + miles(S.xp) + " de " + miles(S.xp_nivel[1]) + " XP)"),
                     dato("Kilómetros", miles(t.km)), dato("Encargos", t.encargos + " hechos, " + t.fallidos + " fallidos"), dato("Rallys", t.rallys || 0),
                     dato("Dinero ganado", eur(t.ganado)), dato("Velocidad máxima", num(t.vmax) + " km/h"), dato("Multas recibidas", t.multas || 0)]),
                 el("ve-columna", null, [titulo("Últimos movimientos")].concat(S.historial.slice(0, 8).map(function (h) { return dato(h.por, eur(h.eur)); })))]),
             titulo("Multas pendientes"),
             total ? el("ve-linea", null, [el("ve-dato-n", S.multas.length + " por " + eur(total) + ". A los 40 km se embargan con un 50 % de recargo."),
-                accion("Pagar", "pagar", {}, { si: true, no: S.dinero < total })]) : nota("Ninguna."),
-            titulo("Ajustes"), dif, teclas,
+                accion("Pagar", "pagar", {}, { si: true, no: S.dinero < total })]) : nota("Ninguna.")]; }
+            return [sub, titulo("Ajustes"), dif, teclas,
             el("ve-linea", null, [accion(S.libre ? "Servicios: en cualquier sitio" : "Servicios: solo en su lugar", "libre"),
-                accion("Voltear mapa y flecha", "espejo"), accion("Grabar diagnóstico (3 min)", "diagnostico"),
+                accion("Voltear mapa y flecha", "espejo")]), el("ve-linea", null, [accion("Grabar diagnóstico (3 min)", "diagnostico"),
                 accion("Empezar de cero", "nueva", {}, { confirma: "¿Borrar la carrera?" })])];
         }
     };
@@ -456,6 +468,14 @@
             });
             x.stroke();
         });
+        if (estado && estado.ruta) {                                   // el camino hasta el destino
+            x.strokeStyle = "#ffdb4a"; x.lineWidth = 6; x.beginPath();
+            estado.ruta.forEach(function (q, i) {
+                const p = pt(q[0], q[1]);
+                if (i) { x.lineTo(p[0], p[1]); } else { x.moveTo(p[0], p[1]); }
+            });
+            x.stroke();
+        }
         const punto = function (a, b, color, r) {
             const p = pt(a, b);
             if (fuera(p)) { return p; }
@@ -463,7 +483,7 @@
             return p;
         };
         mapa.sitios.forEach(function (q) {
-            const col = q.marcas ? "#5fd98f" : q.taller || q.ruedas ? "#4aa3ff" : q.tipo === "gasolinera" ? "#ff9d3b" : null;
+            const col = q.marcas ? "#5fd98f" : q.taller || q.ruedas ? "#4aa3ff" : q.tipo === "gasolinera" ? "#ff9d3b" : q.tipo === "encuentro" ? "#45d6d6" : null;
             if (!col) { return; }
             const p = punto(q.x, q.z, col, 6);
             if (k > 0.12 && !fuera(p)) { x.font = "16px sans-serif"; x.fillText(q.nombre, p[0] + 10, p[1] + 5); }
@@ -522,7 +542,7 @@
             const vista = S && hud && enLinea();
             // Repintar cambia el elemento bajo el cursor y se pierden clics: solo si algo cambia.
             const f = JSON.stringify([ui, tecla(), Boolean(mapa), vista ? [ui.tab === "mapa" ? [hud.x, hud.z] : [Math.round(hud.x / 100), Math.round(hud.z / 100)],
-                hud.tarea, S.dinero, S.xp, S.ofertas, S.rally, S.garaje, S.aqui, S.grua, S.grabando, S.multas, S.carnet, S.pruebas,
+                hud.tarea, S.pausa, S.ruta, S.dinero, S.xp, S.ofertas, S.rally, S.garaje, S.aqui, S.grua, S.grabando, S.multas, S.carnet, S.pruebas,
                 S.radares, extra.firma.map(function (f) { return f(S); }), S.historia, S.mapa.ok, S.libre, S.dificultad, S.coche, S.historial[0]] : 0]);
             if (f === firma) { return; }
             firma = f;
@@ -530,23 +550,30 @@
             cabecera.appendChild(el("ve-marca", "VIDA EIFEL"));
             if (vista) {
                 cabecera.appendChild(el("ve-cab-dato", "Nivel " + S.nivel + ", " + S.carnets[S.carnet].nombre));
-                cabecera.appendChild(el("ve-cab-dinero", eur(S.dinero)));
+                cabecera.appendChild(el("ve-cab-dinero", "Dinero: " + eur(S.dinero)));
             }
             const nuevo = Boolean(vista) && S.historia.paso === "bienvenida";
+            if (vista && !nuevo && S.pausa !== "modo") { cabecera.appendChild(accion(S.pausa ? "Reanudar" : "Pausar", "pausa", {}, { si: Boolean(S.pausa) })); }
             cabecera.appendChild(boton(nuevo ? "Ahora no" : "Cerrar", function () { abrir(false); }));
             const tapa = vista && !nuevo ? extra.tapa(S) : null;
             ver(pestanas, !nuevo && !tapa);
             cuerpo.className = "ve-cuerpo" + (nuevo || tapa ? " ve-centro" : "");
             if (!nuevo && ui.hoja) { ui.hoja = 0; ui.inicial = null; ui.tab = "inicio"; }
-            (nuevo ? [] : PESTANAS).forEach(function (p) {
+            const mitad = Math.ceil(PESTANAS.length / 2), filas = [el("ve-pestanas-f"), el("ve-pestanas-f")];
+            filas.forEach(function (f) { pestanas.appendChild(f); });
+            (nuevo ? [] : PESTANAS).forEach(function (p, i) {
                 const b = boton(p[1], function () { ui.tab = p[0]; pintar(); });
                 b.className = "ve-pestana focusable" + (ui.tab === p[0] ? " ve-activo" : "");
-                pestanas.appendChild(b);
+                filas[i < mitad ? 0 : 1].appendChild(b);
             });
-            const nodos = nuevo ? bienvenida(S) : tapa ? tapa : vista ? consejo(S).concat(vistas[ui.tab](S)) : [titulo("Esperando a Vida Eifel"),
+            const nodos = nuevo ? bienvenida(S) : tapa ? tapa : vista ? parada(S).concat(consejo(S), vistas[ui.tab](S)) : [titulo("Esperando a Vida Eifel"),
                 nota("El programa que lleva la carrera no está en marcha. Arranca solo con Windows: si lo has cerrado, ábrelo otra vez y espera unos segundos.")];
             nodos.forEach(function (n) { if (n) { cuerpo.appendChild(n); } });
             if (nav && nav.refresh) { nav.refresh(); }
+        };
+        const parada = function (S) {
+            return S.pausa ? [el("ve-consejo", null, [el("ve-consejo-t", S.pausa === "modo" ? "Esto no es el free roam: la carrera está parada y nada de lo que hagas cuenta."
+                : "Carrera en pausa: no hay desgaste, multas ni ingresos, y el panel de conducción no se ve.")])] : [];
         };
         const leidos = {};
         const consejo = function (S) {
@@ -563,6 +590,7 @@
         if (EN_HUD) {
             root.className = "ve-hud";
             const parte = function (nombre, clase, dentro) { W[nombre] = el(clase); dentro.appendChild(W[nombre]); return W[nombre]; };
+            parte("dinero", "ve-h-dinero", root);
             const arriba = parte("arriba", "ve-h-arriba", root);
             parte("limite", "ve-limite", arriba);
             const textos = parte("textos", "ve-h-textos", arriba);
@@ -574,6 +602,7 @@
             parte("resto", "ve-h-resto", guia);
             const b = parte("barra", "ve-barra", root);
             W.barraI = el("ve-barra-i"); b.appendChild(W.barraI);
+            parte("taller", "ve-h-taller", root);
             parte("pie", "ve-h-pie", root);
             const panel = me.panel(root, function () {});
             st.quitar.push(function () { panel.stop(); });
@@ -583,7 +612,7 @@
         const callar = function () { if (dialogo) { if (dialogo.parentNode) { dialogo.parentNode.removeChild(dialogo); } dialogo = null; } };
         st.quitar.push(callar);
         const hablar = function () {
-            const M = enLinea() && hud.vivo && !hud.online ? hud.mision : null;
+            const M = enLinea() && hud.vivo && !hud.online && !hud.pausa ? hud.mision : null;
             if (abierta) { callar(); }
             if (!M || !M.texto || abierta || me.recall("dialogo", "") === M.id) { return; }
             me.remember("dialogo", M.id);
@@ -597,6 +626,13 @@
         const clase = function (n, c) { if (n.className !== c) { n.className = c; } };
         const pintarHud = function () {
             const h = hud, on = enLinea();
+            // En pausa, antes de empezar la carrera o en un circuito, el panel no estorba.
+            const oculto = modo() === "timing" || (on && Boolean(h.pausa));
+            const v = oculto ? "hidden" : "visible";
+            if (root.style.visibility !== v) { root.style.visibility = v; }
+            if (oculto) { return; }
+            poner(W.dinero, on ? "Dinero: " + eur(h.dinero) : "");
+            ver(W.dinero, Boolean(on));
             const M = on && !h.online && h.mision && h.mision.objetivo ? h.mision : null;
             const t = on && (h.tarea || (M && { titulo: M.titulo, lineas: [M.objetivo, h.aqui || ""], mal: false, barra: null }));
             ver(W.limite, Boolean(on && h.limite));
@@ -604,7 +640,7 @@
                 poner(W.limite, String(h.limite));
                 clase(W.limite, "ve-limite" + (h.kmh > h.limite + 6 ? " ve-exceso" : ""));
             }
-            poner(W.titulo, !on ? "Vida Eifel" : h.online ? "Carrera en pausa" : t ? t.titulo : eur(h.dinero));
+            poner(W.titulo, !on ? "Vida Eifel" : h.online ? "Carrera en pausa" : t ? t.titulo : "Sin tarea");
             clase(W.titulo, "ve-h-titulo" + (t && t.mal ? " ve-h-mal" : ""));
             const l = !on ? ["Esperando al programa"] : h.online ? ["Sesión online"] : t ? t.lineas : [h.aqui ? h.aqui : "", ""];
             for (let i = 0; i < 3; i++) { poner(W["l" + i], l[i] || ""); ver(W["l" + i], Boolean(l[i])); }
@@ -614,11 +650,15 @@
             const conBarra = Boolean(t) && t.barra !== null;
             ver(W.barra, conBarra);
             if (conBarra) { W.barraI.style.width = Math.round(t.barra) + "%"; }
+            const T1 = on && h.taller;
+            ver(W.taller, Boolean(T1));
+            if (T1) { poner(W.taller, "Taller más cercano: " + T1.nombre + ", a " + dist(T1.dist)); }
             const pie = on && h.extra ? [h.extra] : [];
             if (on && h.coche && h.coche.gas <= h.coche.reserva) { pie.push("Gasolina " + h.coche.gas + " litros"); }
             if (on && h.puntos <= 6) { pie.push("Puntos " + h.puntos); }
             if (on && h.radar) { pie.push("Radar a " + dist(h.radar.dist) + ", límite " + h.radar.limite); }
-            if (on && h.coche && (h.coche.uso > 60 || h.coche.dano > 20)) { pie.push("Ruedas " + h.coche.uso + " %, daños " + h.coche.dano); }
+            if (on && h.coche && h.coche.vida < 40) { pie.push("Ruedas al " + h.coche.vida + " %"); }
+            if (on && h.coche && h.coche.dano > 20) { pie.push("Daños " + h.coche.dano); }
             if (on && h.multas) { pie.push("Multas " + eur(h.multas)); }
             pie.push(nombreTecla(tecla()) + ": abrir carrera");
             poner(W.pie, pie.join("  |  "));
@@ -627,19 +667,25 @@
 
         // ---- lectura periódica
         let reloj = 0;
-        // La primera vez, la bienvenida se abre sola en el menú principal.
-        const presentar = function () {
-            if (EN_HUD || L.page === "ingame.html" || abierta || !hud || !enLinea() || !hud.nueva || me.recall("presentado", false)) { return; }
-            me.remember("presentado", true);
-            abrir(true);
+        // "timing" en los circuitos y "freeroam" en el mundo abierto; el juego tarda un momento en decirlo.
+        const modo = function () {
+            const M = window.ModelUIState;
+            return EN_HUD && M && typeof M.gamemode === "string" ? M.gamemode : null;
+        };
+        let tModo = 0;
+        const decirModo = function () {
+            const m = modo();
+            if ((m !== "timing" && m !== "freeroam") || !hud || !enLinea() || (hud.pausa === "modo") === (m === "timing") || Date.now() - tModo < 5000) { return; }
+            tModo = Date.now();
+            pedir("modo", { libre: m === "freeroam" }, true);
         };
         const ciclo = function () {
             leer("hud.json", function (d) {
                 if (!st.vivo) { return; }
                 if (d && d.t) { hud = d; respuestas(); eventos(); }
-                if (EN_HUD) { pintarHud(); if (hud) { hablar(); } }
-                if (hud) { extra.dibujos.forEach(function (f) { f(hud, abierta, enLinea()); }); }
-                presentar();
+                if (EN_HUD && hud) { pintarHud(); hablar(); }
+                if (hud) { extra.dibujos.forEach(function (f) { f(hud, abierta || Boolean(hud.pausa), enLinea()); }); }
+                decirModo();
                 const viejo = Date.now() - tEstado > 3000;
                 if (abierta && hud && (viejo || hud.v !== vEstado)) {
                     const v = hud.v;
@@ -661,20 +707,37 @@
                 salir.parentNode.insertBefore(b, salir);
                 return function () { if (b.parentNode) { b.parentNode.removeChild(b); } };
             }, { owner: "vidaeifel" }));
-        } else if (!EN_HUD) {
+        }
+        if (!EN_HUD) {
             const caja = el("ve-entrada");
-            caja.appendChild(L.pages.button({ label: "VIDA EIFEL", onPress: function () { abrir(true); }, owner: "vidaeifel" }));
+            caja.appendChild(L.pages.button({ label: L.page === "menu.html" ? "VIDA EIFEL" : "VIDA EIFEL: RUEDAS Y TALLER", owner: "vidaeifel",
+                onPress: function () { if (enGaraje()) { ui.tab = "garaje"; } abrir(true); } }));
             document.body.appendChild(caja);
+            if (L.page !== "menu.html") {
+                let antes = null;
+                const mirar = function () {
+                    const si = enGaraje();
+                    if (si !== antes) {
+                        antes = si;
+                        ver(caja, si);
+                        if (si) { me.log("garaje del juego encontrado en " + L.page); }
+                        if (!CONOCIDA) { if (si) { ciclo(); } else { clearTimeout(reloj); } }
+                    }
+                };
+                mirar();
+                const t = setInterval(mirar, 1000);
+                st.quitar.push(function () { clearInterval(t); });
+            }
             st.quitar.push(function () { if (caja.parentNode) { caja.parentNode.removeChild(caja); } });
         }
-        if (EN_HUD) { st.quitar.push(L.keys.bind(tecla, function () { abrir(!abierta); })); }
+        if (EN_HUD) { st.quitar.push(L.keys.bind(tecla, function () { if (abierta || modo() !== "timing") { abrir(!abierta); } })); }
         const escape = function (e) {
             if (abierta && L.keys.is(e, "Escape")) { e.stopPropagation(); e.preventDefault(); abrir(false); }
         };
         document.addEventListener("keydown", escape, true);
         st.quitar.push(function () { document.removeEventListener("keydown", escape, true); });
         abrir(false);
-        ciclo();
+        if (CONOCIDA) { ciclo(); }
         return st;
     };
     const detach = function (st) {

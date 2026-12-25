@@ -16,7 +16,8 @@ INICIALES = [
      "texto": "El turbo tarda en despertar y luego empuja de golpe. Para quien se fía de sus manos."},
 ]
 USO_INICIAL = 72            # % de desgaste de las ruedas con las que llega
-EXPLORAR_EUR_KM = 40
+EXPLORAR_EUR_KM = 10
+EXPLORAR_CADA_KM = 5
 EXPLORAR_XP_KM = 12
 KM_PARA_ENCARGOS = 2.5
 FACTOR_ALQUILER = 0.6       # parte del pago que queda con un coche que no es tuyo

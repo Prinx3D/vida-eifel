@@ -1,5 +1,21 @@
 # Cambios
 
+## 0.4.1
+
+Corrige lo encontrado en la primera prueba de la 0.4 dentro del juego.
+
+- La carrera se abre en un panel lateral translúcido, no a pantalla completa.
+- Es opcional: no se abre sola, no cuenta nada hasta que la empiezas y se para sola en los circuitos. Botón *Pausar*.
+- El dinero está siempre en el panel de conducción, con su nombre.
+- El camino hasta el destino se dibuja en el mapa del modo.
+- Los encargos van siempre de un lugar con nombre a otro, y el panel dice cuál y en qué pueblo. Vale parar en
+  cualquier punto del recinto.
+- Paradas de taxi en los 13 puntos de encuentro del mapa: aparca y tendrás clientes, aun sin el Carnet B.
+- Si toca cambiar ruedas o reparar, el panel dice cuál es el taller más cercano. La lección de las ruedas te guía.
+- Las ruedas muestran lo que les queda, de 100 a 0. El límite legal es el 20 %.
+- Botón *Vida Eifel: ruedas y taller* en el garaje del juego (falta confirmarlo en el juego real).
+- Explorar paga 10 € por kilómetro nuevo, no 40, y avisa cada 5.
+
 ## 0.4.0
 
 - Historia completa: cinco capítulos y epílogo, con diario para releerla. Se puede saltar.

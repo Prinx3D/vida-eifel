@@ -227,7 +227,7 @@ class Capitulos:
             a, b = self._punto_historia(v["de"]), self._punto_historia(v["a"])
             ruta = red.ruta(a, b)
             km, est = self.mundo.metros(ruta) / 1000, self.mundo.segundos(ruta)
-            o = {"origen": a, "destino": b, "km": round(km, 1), "base": True,
+            o = {"origen": a, "destino": b, "desde": v["de"], "hacia": v["a"], "km": round(km, 1), "base": True,
                  "limite": round(est * d["prisa"] + 40),
                  "pago": self._multiplicador() * (d["base"] + d["km"] * km),
                  "lugares": f"De {self._nombre_lugar(v['de'])} a {self._nombre_lugar(v['a'])}"}
@@ -244,8 +244,8 @@ class Capitulos:
         self._n_oferta += 1
         o.update(id=self._n_oferta, tipo=tipo, nombre=nombre, texto=v["texto"], historia=True,
                  pago=round(o["pago"] * (1 + R.ESTRELLA_PAGO * historia.get("estrellas", 0))), guion=historia)
-        self.activo = dict(o, fase="recogida", t=0.0, sat=100.0, golpes=0, parado=0.0, armado=False, dist=0.0)
-        self._fijar_guia(nudo=o["origen"], base=o["base"])
+        self.activo = dict(o, fase="recogida", t=0.0, sat=100.0, golpes=0, parado=0.0, armado=False, cerca=False)
+        self._guiar_encargo()
         self.avisar(f"En marcha: {o['texto']}")
 
     def _guion_viaje(self, g) -> dict:

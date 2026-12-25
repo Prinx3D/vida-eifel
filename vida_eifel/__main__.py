@@ -28,7 +28,7 @@ def bucle(motor, fuente, parar: threading.Event):
         try:
             if fuente.nombre == "simulador":
                 fuente.seguir(motor)
-            motor.tick(fuente.leer(), ahora - ultimo)
+            motor.atender(fuente.leer(), ahora - ultimo)
         except Exception:       # un dato raro del juego no debe matar la carrera
             texto = traceback.format_exc()
             if texto != fallo:

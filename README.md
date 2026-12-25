@@ -27,7 +27,9 @@ Se desinstala desde *Aplicaciones* de Windows; la partida se conserva en `%LOCAL
 | --- | --- |
 | Menú principal y menú de pausa | Botón **VIDA EIFEL** |
 | Conduciendo | Panel con límite de velocidad, tarea, flecha y radar cercano. Tecla **J** para abrir la carrera |
+| Garaje del juego | Botón para cambiar ruedas y reparar (por confirmar en el juego) |
 
+Es opcional: no cuenta nada hasta que empiezas la carrera, se para sola en los circuitos y puedes pausarla.
 El panel se arrastra con el ratón. La tecla se cambia en *Carrera*.
 
 ## Cómo se juega
@@ -44,10 +46,10 @@ El panel se arrastra con el ratón. La tecla se cambia en *Carrera*.
 - **Temporadas**: al terminar la historia, ligas de seis pruebas y copas del festival contra siete rivales.
 - **El primer kilómetro** por carretera sirve para comprobar que el mapa del mod coincide con el del juego. Entonces se
   activa todo lo que depende del lugar.
-- **Encargos**: reparto, taxi, carga frágil, contrarreloj, chófer. Sin coche propio trabajas de alquiler y cobras el 60 %.
+- **Encargos**: reparto, taxi, carga frágil, contrarreloj, chófer. Aparca en un punto de encuentro y tendrás clientes de taxi. Sin coche propio trabajas de alquiler y cobras el 60 %.
 - **Concesionarios**: cada marca se vende en un sitio del mapa. Hay que ir y parar para comprar o vender.
 - **Ruedas**: se gastan según los kilómetros, la conducción y el terreno. Cinco tipos, que se cambian en el taller.
-  Al 80 % de desgaste la policía multa; al 100 % el coche no trabaja.
+  Cuando les queda un 20 % la policía multa; al 0 % el coche no trabaja.
 - **Daños**: se acumulan hasta que los reparas en un taller. Si no puedes llegar, la grúa cobra más.
 - **Radares y multas**: 20 radares fijos avisados en el panel y patrullas con radar que no avisan. Las multas sin pagar
   impiden comprar coches y a los 40 km se embargan con recargo.
@@ -70,6 +72,7 @@ Todo se pausa en las sesiones online.
 - **No sale el botón**: el juego se ha actualizado y el cargador de apps aún no. Vuelve a abrir el instalador y acepta
   actualizar el cargador.
 - **La flecha señala al revés**: *Carrera → Voltear mapa y flecha*.
+- **Hay poco tráfico**: lo decide el juego. Súbelo en las opciones del free roam.
 - **Los talleres no te reconocen**: *Carrera → Servicios* permite usarlos en cualquier sitio.
 - **Ayudar a ajustarlo**: *Carrera → Grabar diagnóstico* guarda un CSV de tres minutos junto a la partida.
 

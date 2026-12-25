@@ -181,19 +181,19 @@
         const competicion = function (S, cual, c) {
             const libre = !A.enMarcha(S), p = c.pruebas[c.i];
             const que = function (q) { return num(q.km) + " km, " + (q.tierra ? "tierra" : "carretera"); };
-            return [el("ve-columnas", null, [
-                el("ve-columna ve-ancha", null, [titulo(c.nombre), nota("Coches: " + c.clase.toLowerCase() + "."), el("ve-tarea", null, [el("ve-grande", p.nombre),
+            return [
+                titulo(c.nombre), nota("Coches: " + c.clase.toLowerCase() + "."), el("ve-tarea", null, [el("ve-grande", p.nombre),
                     el("ve-fila-linea", "Prueba " + (c.i + 1) + " de " + c.pruebas.length + ": " + que(p)),
                     el("ve-fila-linea", !c.visto ? "Primero hay que reconocer el tramo. Después lo corres." : p.tierra ? "Con neumáticos mixtos. Cada golpe suma 5 s." : "Contrarreloj con la carretera cerrada: sin radares ni controles. Cada golpe suma 5 s."),
                     c.vale ? null : el("ve-fila-linea", "El coche que conduces no vale para esta copa."),
                     linea([accion(c.visto ? "Correr" : "Reconocer", "competir", { cual: cual }, { si: true, no: !libre || !c.vale }),
                         accion("El camino está cortado", "cambiar_prueba", { cual: cual }, { no: !libre, confirma: "¿Cambiar tramo?" }),
-                        accion("Retirarse", "retirarse", { cual: cual }, { no: !libre, confirma: "¿Perder los puntos?" })])])]
-                    .concat([titulo("Pruebas")]).concat(c.pruebas.map(function (q, i) {
+                        accion("Retirarse", "retirarse", { cual: cual }, { no: !libre, confirma: "¿Perder los puntos?" })])]),
+                el("ve-pareja", null, [el("ve-columna", null, [titulo("Pruebas")].concat(c.pruebas.map(function (q, i) {
                         return el("ve-dato", null, [el("ve-dato-n", (i + 1) + ". " + q.nombre + ", " + que(q) + (cual === "liga" && i === c.pruebas.length - 1 ? ", puntos dobles" : "")),
                             el("ve-dato-v", q.puesto ? ORDINAL(q.puesto) : i === c.i ? "Siguiente" : "")]);
                     }))),
-                el("ve-columna ve-estrecha", null, [titulo("Clasificación")].concat(c.tabla.map(function (x, i) {
+                el("ve-columna", null, [titulo("Clasificación")].concat(c.tabla.map(function (x, i) {
                     return el("ve-paso" + (x[0] === "Tú" ? " ve-actual" : ""), null, [el("ve-paso-t", ORDINAL(i + 1) + " " + x[0] + (x[0] === c.principal ? " (rival)" : "") + ": " + x[1])]);
                 })))])];
         };

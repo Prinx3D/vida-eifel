@@ -34,14 +34,16 @@
                 ["Elige el coche en el juego", "Vida Eifel reconoce el coche que conduces. Cuando compres uno aquí, selecciónalo también en el juego y entra en el mundo abierto."],
                 ["Deja que te sitúe", "El primer kilómetro por carretera sirve para comprobar el mapa. Después aparecen talleres, concesionarios, radares y rallys."],
                 ["Sigue a Lola", "La misión principal está en Inicio y también en el panel mientras conduces. Puedes saltarla cuando quieras."],
-                ["Solo en un jugador", "En las sesiones online la carrera se queda en pausa."]]],
+                ["Solo en el free roam", "En los circuitos y en las sesiones online la carrera se para sola. En el free roam puedes pararla tú con Pausar, arriba."]]],
             ["encargos", "Encargos", [
                 ["Cómo se hacen", "Acepta uno, sigue la flecha hasta la recogida y para el coche. Haz lo mismo en el destino."],
                 ["De qué depende el pago", "Baja con los golpes, las brusquedades y los retrasos. Por encima del 90 % de satisfacción hay propina."],
+                ["Paradas de taxi", "Son los puntos de encuentro del mapa. Aparca en uno y tendrás clientes, aunque no tengas el Carnet B."],
                 ["Coche de alquiler", "Puedes trabajar con un coche que no es tuyo si tu carnet lo cubre, pero cobras el 60 % y pagas parte de los golpes."],
-                ["Tipos", "Reparto desde el principio. Taxi y carga frágil con el Carnet B, contrarreloj con el A y chófer VIP con el Internacional."]]],
+                ["Tipos", "Reparto desde el principio. El taxi, en las paradas; con el Carnet B, en cualquier sitio, y también carga frágil, contrarreloj con el A y chófer VIP con el Internacional."]]],
             ["coche", "Coche y taller", [
-                ["Ruedas", "Se gastan con los kilómetros, las curvas fuertes y la tierra. Al 80 % la policía multa y al 100 % nadie te contrata."],
+                ["Ruedas", "Se gastan con los kilómetros, las curvas fuertes y la tierra. El porcentaje es lo que les queda: al 20 % la policía multa y al 0 % nadie te contrata."],
+                ["Dónde se arregla", "Parado en un taller del mapa, o en el garaje del juego con el botón Vida Eifel. Si hace falta, el panel dice cuál es el más cercano."],
                 ["Daños", "Se acumulan hasta que los reparas en un taller. Arreglar el coche en el juego no borra los de la carrera."],
                 ["Gasolina", "Tu coche gasta depósito al conducir. Llénalo parado en una gasolinera: vacío, no hay trabajo."],
                 ["Seguro", "Se contrata en Garaje para 100 km. El básico paga la grúa y el de todo riesgo, además, el 80 % del taller."],
@@ -63,7 +65,7 @@
             ["progreso", "Carnets y dinero", [
                 ["Carnets", "Cada uno tiene tres pruebas. Con un bronce en las tres lo consigues; la plata y el oro dan más dinero."],
                 ["Nivel", "Sube con la experiencia. Cada nivel mejora un 2 % lo que cobras por los encargos."],
-                ["Explorar", "Cada kilómetro de carretera nueva da dinero, y de vez en cuando aparece un reto de velocidad."],
+                ["Explorar", "Descubrir carreteras da un poco de dinero y experiencia, y de vez en cuando aparece un reto de velocidad."],
                 ["Garajes", "Lola te presta tres plazas. Para tener más coches, compra garajes en los pueblos."],
                 ["Vender", "Los coches pierden valor con los kilómetros y los daños."]]],
             ["retos", "Retos y ocasión", [
@@ -80,6 +82,7 @@
             ["problemas", "Si algo falla", [
                 ["La flecha señala al revés", "Pulsa Voltear mapa y flecha en Carrera."],
                 ["El taller no me reconoce", "Para del todo dentro del recinto. Si sigue igual, en Carrera puedes usar los servicios en cualquier sitio."],
+                ["Hay poco tráfico", "Lo pone el juego, no Vida Eifel. Súbelo en las opciones del free roam, antes de entrar."],
                 ["La tecla ya la uso", "Cámbiala en Carrera, en Tecla para abrir."],
                 ["No responde", "El programa que lleva la carrera arranca con Windows. Si lo has cerrado, reinicia el ordenador o vuelve a instalarlo."]]]
         ],
@@ -89,11 +92,11 @@
             encargos: "Aquí tienes los trabajos cercanos. Mira a qué distancia está la recogida antes de aceptar: el tiempo no corre hasta que recoges.",
             rally: "Los tramos salen ordenados por cercanía. Primero se reconocen y después se corren.",
             retos: "Velocidad media, velocidad punta y coches abandonados. Todo opcional y a tu ritmo.",
-            garaje: "Tus coches, su desgaste y sus daños. Las reparaciones y las ruedas se hacen parado en un taller.",
+            garaje: "Tus coches, su desgaste y sus daños. Se arreglan parado en un taller o en el garaje del juego.",
             tienda: "Mira precios desde cualquier sitio, pero para comprar tienes que ir al concesionario de la marca.",
             lugares: "Todos los sitios del mapa, del más cercano al más lejano. Pulsa Ir y sigue la flecha.",
             carnets: "Cada carnet sube el precio máximo de los coches que puedes conducir y abre trabajos nuevos.",
-            mapa: "Tu posición está siempre en el centro. Los caminos de tierra salen en marrón.",
+            mapa: "Tu posición está siempre en el centro. La línea amarilla es el camino a tu destino y los caminos de tierra salen en marrón.",
             carrera: "Tus números, las multas pendientes y los ajustes del modo."
         }
     };
