@@ -85,6 +85,7 @@ class Motor(Trafico, Calle, Taller, Mercado, Rally, Historia, Capitulos, Tempora
         self._iniciar_rally()
         self._iniciar_capitulos()
         self.previa: Muestra | None = None
+        self._antes_pausa: Muestra | None = None     # dónde estaba al parar la carrera
         self.coche = ""
         self.g = 0.0
         self.rumbo = None           # vector unitario del desplazamiento
@@ -142,7 +143,13 @@ class Motor(Trafico, Calle, Taller, Mercado, Rally, Historia, Capitulos, Tempora
         """Entrada del programa: en pausa solo se anota dónde está el coche."""
         with self.lock:
             if not self.pausa:
+                a = self._antes_pausa
+                if a and m.vivo and not m.online:
+                    self._antes_pausa = None
+                    if math.hypot(m.x - a.x, m.z - a.z) > 100:      # la pausa no sirve para llegar sin conducir
+                        self._teletransporte()
                 return self.tick(m, dt)
+            self._antes_pausa = self._antes_pausa or self.u
             self.m = m
             if m.vivo and not m.online:
                 self.u = m

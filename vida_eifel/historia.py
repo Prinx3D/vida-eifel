@@ -33,7 +33,7 @@ PASOS = [
      "euros": 400, "xp": 60, "hecho": lambda m: m.e["stats"]["encargos"] > 0},
     {"id": "ruedas", "titulo": "Zapatos nuevos", "objetivo": "Cambia las ruedas en un taller",
      "texto": "¿Has visto cómo están esas ruedas? Con el dinero que te acabo de dar tienes para unas de turismo. Ve a "
-              "un taller, para el coche, abre Garaje y móntalas. La flecha te lleva al más cercano. Si te pilla la policía sin dibujo, multa.",
+              "un taller, para el coche, abre Garaje y móntalas. Sigue la flecha. Si te pilla la policía sin dibujo, multa.",
      "boton": ("Ir a un taller", "ir", {"servicio": "ruedas"}),
      "euros": 150, "xp": 40, "hecho": lambda m: not m.e["garaje"] or any(c["ruedas"]["uso"] < 50 for c in m.e["garaje"].values())},
     {"id": "radar", "titulo": "Sonríe a la cámara", "objetivo": "Pasa por un radar fijo sin superar el límite", "mapa": True,

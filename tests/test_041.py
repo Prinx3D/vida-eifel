@@ -53,11 +53,27 @@ class TestPausa(unittest.TestCase):
         propio(m)
         mover(m, s, lambda: m.ofertas, 2)
         m.accion("aceptar", {"id": m.ofertas[0]["id"]})
+        x, z = m.u.x, m.u.z
         m.accion("pausa", {})
-        m.atender(Muestra(True, 0, 0, 0, 50, coche=MX5), 0.1)
+        for i in range(5):
+            m.atender(Muestra(True, x + 10 * i, z, 0, 50, coche=MX5), 0.1)
         m.accion("pausa", {})
-        m.atender(Muestra(True, 0, 0, 0, 50, coche=MX5), 0.1)
+        m.atender(Muestra(True, x + 50, z, 0, 50, coche=MX5), 0.1)
         self.assertTrue(m.activo)
+        # Pero no sirve para llegar sin conducir, tampoco pasando por un circuito.
+        for poner, quitar in ((("pausa", {}),) * 2, (("modo", {"libre": False}), ("modo", {"libre": True}))):
+            m.previa = None
+            m.atender(Muestra(True, x, z, 0, 50, coche=MX5), 0.1)
+            if not m.activo:
+                m._ofrecer("reparto", eifel().por_id["z_hotel_ring"], 0)
+                m.accion("aceptar", {"id": m.ofertas[0]["id"]})
+            m.accion(*poner)
+            m.atender(Muestra(True, x + 3000, z, 0, 50, coche=MX5), 0.1)
+            self.assertTrue(m.activo)
+            m.accion(*quitar)
+            m.atender(Muestra(True, x + 3000, z, 0, 0, coche=MX5), 0.1)
+            self.assertIsNone(m.activo)
+            self.assertIn("teletransportado", " ".join(e["texto"] for e in m.eventos))
         m.busca = {"x": 0}
         with self.assertRaises(Aviso):
             m.accion("pausa", {})
